@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/">
+        <file>images/favorite.ico</file>
+        <file>images/favorite.png</file>
+    </qresource>
+</RCC>
