@@ -52,8 +52,10 @@ void RemindDialog::setShowInfo(RemindItem::Kind kind, RemindItem::Type type,
         ui->namelineEdit->setText(name);
         if (RemindItem::TYPE_URLPATH == type) {
             ui->remindLabel->setText(tr("打开指定页面："));
-        } else {
+        } else if (RemindItem::TYPE_REMINDBOX == type) {
             ui->remindLabel->setText(tr("打开提醒框："));
+        } else {
+            ui->remindLabel->setText(tr("关机操作："));
         }
         ui->remindTextEdit->setPlainText(remind);
         ui->remindTextEdit->setEnabled(false);

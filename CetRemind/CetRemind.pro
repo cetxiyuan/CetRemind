@@ -1,4 +1,4 @@
-QT       += core gui
+QT       += core gui network
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
@@ -16,22 +16,25 @@ DEFINES += QT_DEPRECATED_WARNINGS
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
+    contributiondialog.cpp \
     main.cpp \
     mainwindow.cpp \
     reminddialog.cpp \
     reminditem.cpp
 
 HEADERS += \
+    contributiondialog.h \
     mainwindow.h \
     reminddialog.h \
     reminditem.h \
     version.h
 
 FORMS += \
+    contributiondialog.ui \
     mainwindow.ui \
     reminddialog.ui
 
-RC_FILE += cetapp.rc
+RC_FILE += app.rc
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin

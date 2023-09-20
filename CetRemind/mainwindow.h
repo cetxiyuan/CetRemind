@@ -6,6 +6,7 @@
 
 #include "reminditem.h"
 #include "reminddialog.h"
+#include "contributiondialog.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
@@ -41,6 +42,8 @@ private slots:
 
     void on_dateRadioButton_clicked(bool checked);
 
+    void on_contributionButton_clicked();
+
 private:
     void appendToRemindList(int id, RemindItem::Kind kind, 
         RemindItem::Type type, const QString &name, const QString &remind,
@@ -50,8 +53,10 @@ private:
 private:
     Ui::MainWindow *ui;
     RemindDialog *m_remindDlg;
+    ContributionDialog *m_contributionDlg;
     QTimer *m_eventTimer;
     QSettings *m_settings;
     RemindItem::Kind m_kind;
+    int m_seconds;
 };
 #endif // MAINWINDOW_H

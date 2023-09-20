@@ -24,7 +24,7 @@ VS_VERSION_INFO VERSIONINFO
                                 VALUE "FileDescription", FILE_DESCRIPTION
                                 VALUE "FileVersion", FILE_VERSION_STR
                                 VALUE "LegalCopyright", LEGAL_COPYRIGHT
-                                VALUE "OriginalFilename", ORIGINAL_FILE_NAME
+                                VALUE "OriginalFilename", ORIGINAL_NAME
                                 VALUE "ProductName", PRODUCT_NAME
                                 VALUE "ProductVersion", PRODUCT_VERSION_STR
                         END

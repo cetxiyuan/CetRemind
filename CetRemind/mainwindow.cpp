@@ -9,12 +9,12 @@
 #include <QTimer>
 #include <QFileInfo>
 #include <QPointer>
+#include <QProcess>
 #include <QMenu>
 #include <QUrl>
 #include <QDebug>
 
-#define CETREMIND_VERSION       "CetRemind V" PRODUCT_VERSION_STR " " VERSION_TIP
-#define CETREMIND_SETUP         "CetRemind-Setup"
+#define CETREMIND_VERSION       "CetRemind V" APP_VERSION " " TIP_VERSION
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -29,6 +29,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_settings = new QSettings(settingPath, QSettings::IniFormat);
     m_remindDlg = new RemindDialog(this);
     m_kind = RemindItem::KIND_EVERY_DAY;
+    m_contributionDlg = new ContributionDialog(this);
 
     m_settings->beginGroup(QLatin1String("RemindEvent"));
     for (int i = 0; ;++i) {
@@ -49,16 +50,22 @@ MainWindow::MainWindow(QWidget *parent)
     }
     m_settings->endGroup();
 
+    m_settings->beginGroup(QLatin1String("RemindUser"));
+    QString username = m_settings->value("username").toString();
+    QString password = m_settings->value("password").toString();
+    m_settings->endGroup();
+    m_contributionDlg->setUserInfo(username, password);
+
     /* 设置样式 */
     QStringList qss;
-    qss.append(QString("QMainWindow, RemindDialog, QMenu, QMessageBox{"
+    qss.append(QString("QMainWindow, RemindDialog, ContributionDialog, QMenu, QMessageBox{"
         "background-color:qlineargradient(x1:0, y1:1, x2:0, y2:0, stop:0 rgba(248, 248, 255, 0.9), stop:1 rgb(99, 184, 255));"
         "border:3px solid rgb(100, 149, 237);border-radius:3px;border-style:outset;}"));
     qss.append(QString("QPushButton, QLineEdit, QDateEdit, QTimeEdit, QComboBox"
         "{background-color:rgba(99, 184, 255, 0.3);}"));
     qss.append(QString("QPushButton{padding:6px 20px; border:3px solid rgb(100, 149, 237); border-radius:3px; border-style:outset;}"));
-    qss.append(QString("QPushButton:hover, QLineEdit:hover, QDateEdit:hover, QTimeEdit:hover, "
-        "QRadioButton:hover, QCheckBox:hover, QComboBox:hover,{background-color:rgb(253, 245, 230);}"));
+    qss.append(QString("QPushButton:hover {background-color:rgb(223, 215, 200)}"));
+    qss.append(QString("QPushButton:pressed {background-color:rgb(203, 195, 180);border-style:inset;}"));
     qss.append(QString("QMainWindow::title{background-color:rgb(248, 248, 255);}"));
     qss.append(QString("QGroupBox, QLabel, QCheckBox, QRadioButton, QPushButton, QLineEdit{color:rgb(54, 54, 54);}"));
     setStyleSheet(qss.join(""));
@@ -67,8 +74,8 @@ MainWindow::MainWindow(QWidget *parent)
     ui->timeEdit->setTime(QTime::currentTime());
     
     m_eventTimer = new QTimer(this);
-    m_eventTimer->start(1000);
     connect(m_eventTimer, &QTimer::timeout, this, &MainWindow::doEventTimeout);
+    m_eventTimer->start(1000);
 
     { // 创建系统托盘图标
         QSystemTrayIcon *trayIcon = new QSystemTrayIcon(QIcon(":images/favorite.png"), this);
@@ -148,22 +155,54 @@ void MainWindow::doEventTimeout()
                 .arg(dateTime).arg(i+1).arg(ritem->name()), ui->recordListWidget);
             ui->recordListWidget->addItem(item);
 
-            RemindItem::Type type = ritem->type();
-            if (RemindItem::TYPE_URLPATH == type) { // 页面事件处理
-                QDesktopServices::openUrl(QUrl(ritem->remind()));
-            } else { // 提醒框事件处理
-                QString remind = tr("事件名称：%1\n提醒内容：%2\t").arg(ritem->name(), ritem->remind());
-                QPointer<QMessageBox> messageBox = new QMessageBox(QMessageBox::Information, 
-                    tr("提醒"), remind, QMessageBox::NoButton, this);
-                messageBox->addButton("确定", QMessageBox::AcceptRole);
-                messageBox->addButton("5分钟后提醒", QMessageBox::RejectRole);
-                messageBox->setWindowFlag(Qt::WindowStaysOnTopHint, true);
-                if (QMessageBox::RejectRole == messageBox->exec()) {
-                    ritem->setTmpTime(QTime::currentTime().addSecs(300));
-                    qDebug() << "ritem->tmpTime()" << ritem->tmpTime();
+            switch (ritem->type()) {
+                case RemindItem::TYPE_URLPATH: // 页面事件处理
+                    QDesktopServices::openUrl(QUrl(ritem->remind()));
+                    break;
+                case RemindItem::TYPE_REMINDBOX: { // 提醒框事件处理
+                    QString remind = tr("事件名称：%1\n提醒内容：%2\t").arg(ritem->name(), ritem->remind());
+                    QPointer<QMessageBox> messageBox = new QMessageBox(QMessageBox::Information, 
+                        tr("提醒"), remind, QMessageBox::NoButton, this);
+                    messageBox->addButton("确定", QMessageBox::AcceptRole);
+                    messageBox->addButton("5分钟后提醒", QMessageBox::ActionRole);
+                    messageBox->setWindowFlag(Qt::WindowStaysOnTopHint, true);
+                    if (QMessageBox::ActionRole == messageBox->exec()) {
+                        ritem->setTmpTime(QTime::currentTime().addSecs(300));
+                        qDebug() << "ritem->tmpTime()" << ritem->tmpTime();
+                    }
+                    break;
+                }
+                case RemindItem::TYPE_SYSTEMCMD: { // 执行系统命令处理
+                    QString cmdtip = ritem->remind().split('(').last();
+                    QString remind = tr("事件名称：%1\n提醒内容：%2\t").arg(ritem->name(), ritem->remind());
+                    QPointer<QMessageBox> messageBox = new QMessageBox(QMessageBox::Information, 
+                        tr("提醒"), remind, QMessageBox::NoButton, this);
+                    m_seconds = 30;
+                    QPushButton *button = messageBox->addButton(tr("%1 秒后执行(%2")
+                        .arg(m_seconds).arg(cmdtip), QMessageBox::ActionRole);
+                    messageBox->addButton(tr("取消执行(%1").arg(cmdtip), QMessageBox::RejectRole);
+                    messageBox->setWindowFlag(Qt::WindowStaysOnTopHint, true);
+
+                    QTimer timer;
+                    connect(&timer, &QTimer::timeout, this, [=]() {
+                            button->setText(tr("%1 秒后执行(%2").arg(--m_seconds).arg(cmdtip));
+                            if (m_seconds <= 0) {
+                                emit messageBox->reject();
+                                QString command = ritem->remind().split('(').first();
+                                qDebug() << "remind()" << ritem->remind() << "command" << command;
+                                QProcess process;
+                                process.start(command);
+                                process.waitForFinished(-1);
+                                process.close();
+                            }
+                        });
+                    timer.start(1000);
+                    if (QMessageBox::RejectRole == messageBox->exec()) {
+                        timer.stop();
+                    }
+                    break;
                 }
             }
-
             continue; // 继续执行 同一秒内有多个事件
         }
     }
@@ -198,10 +237,22 @@ void MainWindow::updateRemindList()
 
         if (!text.isEmpty()) {
             text.insert(0, tr("ID：%1\t事件名称：%2\t").arg(i+1).arg(ritem->name()));
+            QString stype;
+            switch (ritem->type()) {
+            case RemindItem::TYPE_URLPATH:
+                stype = "页面";
+                break;
+            case RemindItem::TYPE_REMINDBOX:
+                stype = "提醒框";
+                break;
+            case RemindItem::TYPE_SYSTEMCMD:
+                stype = "命令";
+                break;
+            }
             if (RemindItem::KIND_DATE == ritem->kind()) {
-                text.append(tr("\t%1").arg(RemindItem::TYPE_URLPATH == ritem->type()? "页面" : "提醒框"));
+                text.append(tr("\t%1").arg(stype));
             } else {
-                text.append(tr("\t\t%1").arg(RemindItem::TYPE_URLPATH == ritem->type()? "页面" : "提醒框"));
+                text.append(tr("\t\t%1").arg(stype));
             }
             ritem->setText(text);
         }
@@ -236,10 +287,22 @@ void MainWindow::appendToRemindList(int id, RemindItem::Kind kind,
 
     if (item) {
         text.insert(0, tr("ID：%1\t事件名称：%2\t").arg(id).arg(name));
+        QString stype;
+        switch (type) {
+        case RemindItem::TYPE_URLPATH:
+            stype = "页面";
+            break;
+        case RemindItem::TYPE_REMINDBOX:
+            stype = "提醒框";
+            break;
+        case RemindItem::TYPE_SYSTEMCMD:
+            stype = "命令";
+            break;
+        }
         if (RemindItem::KIND_DATE == kind) {
-            text.append(tr("\t%1").arg(RemindItem::TYPE_URLPATH == type? "页面" : "提醒框"));
+            text.append(tr("\t%1").arg(stype));
         } else {
-            text.append(tr("\t\t%1").arg(RemindItem::TYPE_URLPATH == type? "页面" : "提醒框"));
+            text.append(tr("\t\t%1").arg(stype));
         }
         qDebug() << "weekIndex" << weekIndex << "append text" << text;
         
@@ -251,13 +314,29 @@ void MainWindow::appendToRemindList(int id, RemindItem::Kind kind,
 
 void MainWindow::on_addButton_clicked()
 {
-    RemindItem::Type type = ui->urlPathRadioButton->isChecked()
-        ? RemindItem::TYPE_URLPATH : RemindItem::TYPE_REMINDBOX;
+    RemindItem::Type type = RemindItem::TYPE_URLPATH;
+    if (ui->urlPathRadioButton->isChecked())
+        type = RemindItem::TYPE_URLPATH;
+    else if (ui->remindBoxRadioButton->isChecked())
+        type = RemindItem::TYPE_REMINDBOX;
+    else if (ui->systemCommandRadioButton->isChecked())
+        type = RemindItem::TYPE_SYSTEMCMD;
+    
     QDate date = ui->dateEdit->date();
     QString week = ui->weekComboBox->currentText();
     QTime time = ui->timeEdit->time();
-    QString remind = (RemindItem::TYPE_URLPATH == type)
-        ? ui->urlPathLineEdit->text() : ui->remindBoxTextEdit->toPlainText();
+    QString remind;
+    switch (type) {
+    case RemindItem::TYPE_URLPATH:
+        remind = ui->urlPathLineEdit->text();
+        break;
+    case RemindItem::TYPE_REMINDBOX:
+        remind = ui->remindBoxTextEdit->toPlainText();
+        break;
+    case RemindItem::TYPE_SYSTEMCMD:
+        remind = ui->systemCommandLineEdit->text();
+        break;
+    }
     time.setHMS(time.hour(), time.minute(), QTime::currentTime().second(), 0);
     m_remindDlg->setModeReadOnly(false);
     m_remindDlg->setShowInfo(m_kind, type, remind, date, week, time);
@@ -343,6 +422,14 @@ void MainWindow::closeEvent(QCloseEvent *event)
     }
     m_settings->endGroup();
 
+    QString username;
+    QString password;
+    m_contributionDlg->getUserInfo(username, password);
+    m_settings->beginGroup(QLatin1String("RemindUser"));
+    m_settings->setValue("username", username);
+    m_settings->setValue("password", password);
+    m_settings->endGroup();
+
     QMainWindow::closeEvent(event);
 }
 
@@ -368,4 +455,9 @@ void MainWindow::on_dateRadioButton_clicked(bool checked)
     ui->dateEdit->setEnabled(checked);
     ui->weekComboBox->setEnabled(!checked);
     ui->timeEdit->setEnabled(checked);
+}
+
+void MainWindow::on_contributionButton_clicked()
+{
+    m_contributionDlg->show();
 }

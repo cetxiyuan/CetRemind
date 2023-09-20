@@ -11,6 +11,7 @@ public:
     enum Type {
         TYPE_URLPATH = 0,   /**< 打开URL路径模式 */
         TYPE_REMINDBOX,     /**< 打开提醒框模式 */
+        TYPE_SYSTEMCMD,     /**< 执行系统命令 */
     };
     enum Kind {
         KIND_EVERY_DAY = 0, /**< 每天提醒 */
