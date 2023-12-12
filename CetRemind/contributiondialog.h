@@ -6,6 +6,7 @@
 #include <QMessageBox>
 #include <QUrl>
 #include <QMap>
+#include <QSettings>
 
 namespace Ui {
 class ContributionDialog;
@@ -46,8 +47,8 @@ private:
 
 private:
     Ui::ContributionDialog *ui;
-
-    QNetworkAccessManager *m_manager;
+    QSettings *const m_settings;
+    QNetworkAccessManager *const m_manager;
     QByteArray m_cookie;
     QUrl m_redirection;
     int m_holidayType;      // 假期类型

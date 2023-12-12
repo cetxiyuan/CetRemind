@@ -26,17 +26,26 @@
 #define CONTRIBUTION_BASE_YUAN          2200
 #define CONTRIBUTION_DAYS               21.75
 
+#define CONTRIB_SETTINGS_PREFIX      "ContribConfig"
+
 ContributionDialog::ContributionDialog(QWidget *parent) :
-    QDialog(parent),
-    ui(new Ui::ContributionDialog),
-    m_manager(nullptr),
-    m_cookie(),
-    m_redirection(),
-    m_holidayType(0),
-    m_contributionBase(CONTRIBUTION_BASE_YUAN)
+    QDialog(parent)
+    , ui(new Ui::ContributionDialog)
+    , m_settings(new QSettings("Configs/Contribution.ini", QSettings::IniFormat))
+    , m_manager(new QNetworkAccessManager(this))
+    , m_cookie()
+    , m_redirection()
+    , m_holidayType(0)
+    , m_contributionBase(CONTRIBUTION_BASE_YUAN)
 {
     ui->setupUi(this);
     setWindowTitle("贡献计算");
+
+    m_settings->beginGroup(QLatin1String(CONTRIB_SETTINGS_PREFIX));
+    QString contribBase = m_settings->value(QLatin1String("contribBase"), "2200").toString();
+    m_settings->endGroup();
+    m_contributionBase = contribBase.toInt();
+    ui->baseLineEdit->setText(contribBase);
 
     int column = 0;
     ui->tableWidget->setColumnWidth(column++, 160); // 部门
@@ -60,7 +69,6 @@ ContributionDialog::ContributionDialog(QWidget *parent) :
     ui->startTimeLineEdit->setText(startDate.toString("yyyy-MM-dd"));
     ui->endTimeLineEdit->setText(endDate.toString("yyyy-MM-dd"));
     
-    m_manager = new QNetworkAccessManager(this);
     connect(m_manager, &QNetworkAccessManager::finished, this, &ContributionDialog::doReplyFinished);
 }
 
@@ -179,7 +187,7 @@ void ContributionDialog::getMonthSignInfo(void)
     // 获取每天的工作时数
     m_dayHours.clear();
     qDebug() << "startDate" << startDate << "endDate" << endDate;
-    while (startDate < endDate || startDate.month() <= endDate.month()) {
+    while (startDate < endDate || startDate.month() == endDate.month()) {
         QJsonObject data;
         data.insert("deptId", "-1");
         data.insert("employeeId", "-1");
@@ -188,7 +196,6 @@ void ContributionDialog::getMonthSignInfo(void)
         data.insert("queryMonth", startDate.toString("yyyy-MM"));
         QJsonDocument hrsp(data);
         QByteArray dataArray = hrsp.toJson(QJsonDocument::Compact);
-        qDebug() << "dataArray" << dataArray;
 
         startRequest(METHOD_POST, URL_GET_MONTHSIGNINFO, CONTENTTYPE_JSON, dataArray, m_cookie);
 
@@ -276,7 +283,8 @@ bool ContributionDialog::parseWorkOvertimeDetailListJSON(const QString &data)
             double workhours = (double)m_dayHours.value(date);
             // 午餐补助 工作日工作至少5.5小时才有5元午餐补贴
             double lunchSubsidy = (0 == m_holidayType && workhours >= 5.5)? 5.0 : 0.0;
-            qDebug() << QTime::currentTime() << "date" << date << "holidayType" << strHolidayType 
+            qDebug() << QTime::currentTime() << "date" << date << "holidayType" 
+                     << strHolidayType
                      << "workhours" << workhours << "lunchSubsidy" << lunchSubsidy;
 
             QString strTimeValue;
@@ -441,6 +449,9 @@ bool ContributionDialog::parseMonthSignInfoJSON(const QString &data)
         QJsonObject root = document.object();
         if (root.isEmpty()) return false;
 
+        int total = root.value("total").toInt();
+        if (total <= 0) return false;
+        
         QJsonArray rows = root.value("rows").toArray();
         if (rows.isEmpty()) return false;
 
@@ -543,6 +554,8 @@ void ContributionDialog::doReplyFinished(QNetworkReply *reply)
     } else if (url.toString().contains(URL_GET_FESTIVALHOLIDAY)) {
         m_holidayType = allData.toInt();
     } else if (url == m_redirection) {
+        qDebug() << QTime::currentTime() << "doReplyFinished: url" 
+                 << url << "m_redirection" << m_redirection;
         getMonthSignInfo();
     }
 
@@ -553,6 +566,9 @@ void ContributionDialog::doReplyFinished(QNetworkReply *reply)
 void ContributionDialog::on_baseLineEdit_textChanged(const QString &arg1)
 {
     m_contributionBase = arg1.toInt();
+    m_settings->beginGroup(QLatin1String(CONTRIB_SETTINGS_PREFIX));
+    m_settings->setValue(QLatin1String("contribBase"), arg1);
+    m_settings->endGroup();
 }
 
 void ContributionDialog::on_exportButton_clicked()

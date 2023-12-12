@@ -3,6 +3,7 @@
 
 #include "version.h"
 
+#include <QTextCodec>
 #include <QMessageBox>
 #include <QDesktopServices>
 #include <QSettings>
@@ -12,15 +13,59 @@
 #include <QProcess>
 #include <QMenu>
 #include <QUrl>
+#include <QDir>
+
 #include <QDebug>
 
 #define CETREMIND_VERSION       "CetRemind V" APP_VERSION " " TIP_VERSION
+
+#define ENABLE_DEBUG_TOFILE     1
+
+#if (ENABLE_DEBUG_TOFILE > 0)
+static void customMessageHandler(QtMsgType type, 
+    const QMessageLogContext &ctx, const QString &msg)
+{
+    const char *stype = NULL;
+    switch (type) {
+    case QtDebugMsg: stype = "Debug"; break;
+    case QtInfoMsg: stype = "Info"; break;
+    case QtWarningMsg: stype = "Warning"; break;
+    case QtCriticalMsg: stype = "Critical"; break;
+    case QtFatalMsg: stype = "Fatal"; abort(); break;
+    }
+
+    // 前缀处理
+    qint64 processId = QCoreApplication::applicationPid();
+    QByteArray time = QTime::currentTime().toString("hh:mm:ss.zzz").toLocal8Bit();
+    QByteArray file = QByteArray(ctx.file).split('\\').last();
+    QString prefix = QString::asprintf("[(PID:%d)(%s)(%s:%d)(%s) %s] ", (int)processId,
+        time.constData(), file.constData(), ctx.line, ctx.function, stype);
+
+    // 日志路径处理
+    QString appRunLog = QString("%1/Log/%2").arg(QCoreApplication::applicationDirPath(), 
+        QDate::currentDate().toString("yyyy-MM-dd"));
+    if (!QFile::exists(appRunLog))
+        QDir().mkpath(appRunLog);
+
+    appRunLog.append(QString("/%1-AppRun.log")
+        .arg(QCoreApplication::applicationName()));
+    QFile outFile(appRunLog);
+    outFile.open(QIODevice::WriteOnly | QIODevice::Append);
+    QTextStream ts(&outFile);
+    ts << prefix << msg.toUtf8() << endl;
+}
+#endif  // (ENABLE_DEBUG_TOFILE > 0)
+
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+#if (ENABLE_DEBUG_TOFILE > 0)
+    //初始化qdebug的输出重定向到文件
+    qInstallMessageHandler(customMessageHandler);
+#endif
     setWindowTitle(CETREMIND_VERSION);
     QApplication::setQuitOnLastWindowClosed(false);
 
