@@ -56,7 +56,7 @@ ContributionDialog::ContributionDialog(QWidget *parent) :
     ui->tableWidget->setColumnWidth(column++, 180); // 贡献时间
     ui->tableWidget->setColumnWidth(column++, 80);  // 贡献时数
     ui->tableWidget->setColumnWidth(column++, 100); // 贡献意见
-    ui->tableWidget->setColumnWidth(column++, 100); // 状态
+    ui->tableWidget->setColumnWidth(column++, 120); // 状态
     ui->tableWidget->setColumnWidth(column++, 80);  // 加班费
     ui->tableWidget->setColumnWidth(column++, 80);  // 补贴
 
@@ -68,7 +68,7 @@ ContributionDialog::ContributionDialog(QWidget *parent) :
     
     ui->startTimeLineEdit->setText(startDate.toString("yyyy-MM-dd"));
     ui->endTimeLineEdit->setText(endDate.toString("yyyy-MM-dd"));
-    
+
     connect(m_manager, &QNetworkAccessManager::finished, this, &ContributionDialog::doReplyFinished);
 }
 
@@ -393,18 +393,39 @@ bool ContributionDialog::parseWorkOvertimeDetailListJSON(const QString &data)
         }
 
         int index = model->rowCount();
-        tblWidget->setRowCount(model->rowCount() + 4);
+        tblWidget->setRowCount(model->rowCount() + 5);
         for (int col = 8; (8 == col); index += 1) {
             QString strRealHoursTotal = QString::number(realHoursTotal, 'g', 6);
             QString strContHoursTotal = QString::number(contHoursTotal, 'g', 6);
-            tblWidget->setItem(index, col++, new QTableWidgetItem("总计/贡献时长"));
+            tblWidget->setItem(index, col++, new QTableWidgetItem("总计/贡献(小时)"));
             tblWidget->setItem(index, col++, new QTableWidgetItem(strRealHoursTotal));
             tblWidget->setItem(index, col++, new QTableWidgetItem(strContHoursTotal));
         }
         for (int col = 8; (8 == col); index += 1) {
+            QString strFactor;
+            double maxTimeOff = 0.0;
+            if (realHoursTotal > 40.0) {
+                maxTimeOff = realHoursTotal * 0.20;
+                strFactor = "20%";
+            } else if (realHoursTotal > 24.0) {
+                maxTimeOff = realHoursTotal * 0.15;
+                strFactor = "15%";
+            } else if (realHoursTotal > 16.0) {
+                maxTimeOff = realHoursTotal * 0.10;
+                strFactor = "10%";
+            } else {
+                maxTimeOff = realHoursTotal * 0.05;
+                strFactor = "5%";
+            }
+            QString strMaxTimeOff = QString::number(maxTimeOff, 'g', 6);
+            tblWidget->setItem(index, col++, new QTableWidgetItem("可调休(小时)/系数"));
+            tblWidget->setItem(index, col++, new QTableWidgetItem(strMaxTimeOff));
+            tblWidget->setItem(index, col++, new QTableWidgetItem(strFactor));
+        }
+        for (int col = 8; (8 == col); index += 1) {
             QString strOvertimePayTotal = QString::number(overtimePayTotal, 'g', 6);
             QString strSubsidyTotal = QString::number(lunchSubsidyTotal + dinnerSubsidyTotal, 'g', 6);
-            tblWidget->setItem(index, col++, new QTableWidgetItem("总计单项"));
+            tblWidget->setItem(index, col++, new QTableWidgetItem("总计单项(元)"));
             tblWidget->setItem(index, col++, new QTableWidgetItem(strOvertimePayTotal));
             tblWidget->setItem(index, col++, new QTableWidgetItem(strSubsidyTotal));
         }
@@ -419,14 +440,14 @@ bool ContributionDialog::parseWorkOvertimeDetailListJSON(const QString &data)
             
             QString strContBonusTotal = QString::number(contBonusTotal, 'g', 6);
             QString strOtherBonusTotal = QString::number(otherBonusTotal, 'g', 6);
-            tblWidget->setItem(index, col++, new QTableWidgetItem("贡献/其他津贴"));
+            tblWidget->setItem(index, col++, new QTableWidgetItem("贡献/其他津贴(元)"));
             tblWidget->setItem(index, col++, new QTableWidgetItem(strContBonusTotal));
             tblWidget->setItem(index, col++, new QTableWidgetItem(strOtherBonusTotal));
         }
         for (int col = 8; (8 == col); index += 1) {
             QString strAmountTotal = QString::number(overtimePayTotal + lunchSubsidyTotal 
                                                      + dinnerSubsidyTotal, 'g', 6);
-            tblWidget->setItem(index, col++, new QTableWidgetItem("总计"));
+            tblWidget->setItem(index, col++, new QTableWidgetItem("总计(元)"));
             tblWidget->setItem(index, col++, new QTableWidgetItem(strAmountTotal));
         }
         tblWidget->setCurrentIndex(model->index(index, 10));

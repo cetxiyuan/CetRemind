@@ -134,7 +134,7 @@ MainWindow::MainWindow(QWidget *parent)
         trayIcon->show();
     }
 
-    showMinimized();
+    showNormal();
 }
 
 MainWindow::~MainWindow()
