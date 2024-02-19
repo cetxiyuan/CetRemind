@@ -499,8 +499,8 @@ bool ContributionDialog::parseMonthSignInfoJSON(const QString &data)
             double hours = 0.0;
             if (amInTime.isValid() && amOutTime.isValid()) {
                 QDateTime startTime = amInTime;
-                if (startTime.time() < QTime(8, 32, 0)) {
-                    startTime.setTime(QTime(8, 30, 0));
+                if (startTime.time() <= QTime(8, 30, 0)) {
+                    //startTime.setTime(QTime(8, 30, 0));
                 }
                 if (amOutTime.time() > QTime(12, 0, 0)) {
                     amOutTime.setTime(QTime(12, 0, 0));
@@ -511,7 +511,7 @@ bool ContributionDialog::parseMonthSignInfoJSON(const QString &data)
             }
             if (pmInTime.isValid() && pmOutTime.isValid()) {
                 QDateTime startTime = pmInTime;
-                if (startTime.time() < QTime(13, 30, 0)) {
+                if (startTime.time() <= QTime(13, 30, 0)) {
                     startTime.setTime(QTime(13, 30, 0));
                 }
                 if (pmOutTime.time() > QTime(17, 50, 0)) {
