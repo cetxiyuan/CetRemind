@@ -10,7 +10,7 @@
 /* 版本号定义 */
 #define VER_MAJOR               1   /* 主版本号 */
 #define VER_MINOR               1   /* 次版本号 */
-#define VER_MICRO               7   /* 小版本号 */
+#define VER_MICRO               8   /* 小版本号 */
 
 /* 版本宏定义 */
 #define VERSION_CHECK(major, minor, micro)  ((major<<16)|(minor<<8)|(micro<<0))
