@@ -52,6 +52,7 @@ static void customMessageHandler(QtMsgType type,
     QFile outFile(appRunLog);
     outFile.open(QIODevice::WriteOnly | QIODevice::Append);
     QTextStream ts(&outFile);
+    ts.setCodec("UTF-8");
     ts << prefix << msg.toUtf8() << endl;
 }
 #endif  // (ENABLE_DEBUG_TOFILE > 0)
@@ -61,6 +62,9 @@ MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
 {
+    QTextCodec *codec = QTextCodec::codecForName("UTF-8");
+    QTextCodec::setCodecForLocale(codec);
+
     ui->setupUi(this);
 #if (ENABLE_DEBUG_TOFILE > 0)
     //初始化qdebug的输出重定向到文件

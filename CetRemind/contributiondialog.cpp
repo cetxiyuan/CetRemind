@@ -142,9 +142,16 @@ void ContributionDialog::passportLoginAuth(void)
 {
     QString user = ui->userLineEdit->text();
     QString password = ui->passwordLineEdit->text();
-    QString data = tr("UserName=%1&Password=%2&AppKey=").arg(user, password);
     
-    startRequest(METHOD_POST, URL_AUTH_LOG, CONTENTTYPE_FORM_URLENCODED, data.toUtf8());
+    QByteArray data;
+    data.append("UserName=");
+    data.append(QUrl::toPercentEncoding(user));
+    data.append("&Password=");
+    data.append(QUrl::toPercentEncoding(password));
+    data.append("&AppKey=");
+    qDebug() << "user" << user << "password" << password << "data" << data;
+    
+    startRequest(METHOD_POST, URL_AUTH_LOG, CONTENTTYPE_FORM_URLENCODED, data);
 }
 
 // 请求贡献数据
@@ -210,6 +217,7 @@ void ContributionDialog::getMonthSignInfo(void)
     getWorkOvertimeDetailList();
 }
 
+// 贡献列表信息解析
 bool ContributionDialog::parseWorkOvertimeDetailListJSON(const QString &data)
 {
     QJsonParseError errRpt;
@@ -368,7 +376,7 @@ bool ContributionDialog::parseWorkOvertimeDetailListJSON(const QString &data)
             QTableWidgetItem *deptNameItem = new QTableWidgetItem(deptName);
             QTableWidgetItem *employeeNameItem = new QTableWidgetItem(employeeName);
             QTableWidgetItem *dateItem = new QTableWidgetItem(date);
-            QTableWidgetItem *workhoursItem = new QTableWidgetItem(QString::number(workhours, 'g', 2));
+            QTableWidgetItem *workhoursItem = new QTableWidgetItem(QString::number(workhours, 'g', 3));
             QTableWidgetItem *timeValueItem = new QTableWidgetItem(strTimeValue);
             QTableWidgetItem *holidayTypeItem = new QTableWidgetItem(strHolidayType);
             QTableWidgetItem *applyHoursItem = new QTableWidgetItem(strContHours);
@@ -404,7 +412,7 @@ bool ContributionDialog::parseWorkOvertimeDetailListJSON(const QString &data)
         for (int col = 8; (8 == col); index += 1) {
             QString strFactor;
             double maxTimeOff = 0.0;
-            if (realHoursTotal > 40.0) {
+            if (realHoursTotal > 36.0) {
                 maxTimeOff = realHoursTotal * 0.20;
                 strFactor = "20%";
             } else if (realHoursTotal > 24.0) {
@@ -499,8 +507,17 @@ bool ContributionDialog::parseMonthSignInfoJSON(const QString &data)
             double hours = 0.0;
             if (amInTime.isValid() && amOutTime.isValid()) {
                 QDateTime startTime = amInTime;
-                if (startTime.time() <= QTime(8, 30, 0)) {
-                    //startTime.setTime(QTime(8, 30, 0));
+                if (startTime.time() < QTime(8, 0, 0)) { // 小于8:00:00
+                    int minute = startTime.time().minute() + 30;
+                    if (minute >= 60) {
+                        startTime.setTime(QTime(startTime.time().hour() + 1, 00, 0));
+                    } else {
+                        startTime.setTime(QTime(startTime.time().hour(), 30, 0));
+                    }
+                } else { // 大于8:00:00
+                    if (startTime.time() <= QTime(8, 45, 59)) { // 15分钟内不算迟到 一个月有三次
+                        startTime.setTime(QTime(8, 30, 0));
+                    }
                 }
                 if (amOutTime.time() > QTime(12, 0, 0)) {
                     amOutTime.setTime(QTime(12, 0, 0));
@@ -563,21 +580,21 @@ void ContributionDialog::doReplyFinished(QNetworkReply *reply)
         if (!m_redirection.isEmpty()) {
             startRequest(METHOD_GET, m_redirection.toString());
         }
+    } else if (url == m_redirection) {
+        qDebug() << QTime::currentTime() << "doReplyFinished: url" 
+                 << url << "m_redirection" << m_redirection;
+        getMonthSignInfo();
+    } else if (url == QUrl(URL_GET_MONTHSIGNINFO)) {
+        if (!parseMonthSignInfoJSON(allData)) {
+            m_cookie.clear();
+        }
     } else if (url == QUrl(URL_GET_WORKOVERTIMEDETAIL)) {
         if (!parseWorkOvertimeDetailListJSON(allData)) {
             m_cookie.clear();
             m_tipBox.hide();
         }
-    } else if (url == QUrl(URL_GET_MONTHSIGNINFO)) {
-        if (!parseMonthSignInfoJSON(allData)) {
-            m_cookie.clear();
-        }
     } else if (url.toString().contains(URL_GET_FESTIVALHOLIDAY)) {
         m_holidayType = allData.toInt();
-    } else if (url == m_redirection) {
-        qDebug() << QTime::currentTime() << "doReplyFinished: url" 
-                 << url << "m_redirection" << m_redirection;
-        getMonthSignInfo();
     }
 
     reply->deleteLater();
