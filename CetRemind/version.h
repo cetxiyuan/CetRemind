@@ -11,7 +11,7 @@
 /* 版本号定义 */
 #define VER_MAJOR               1   /* 主版本号 */
 #define VER_MINOR               2   /* 次版本号 */
-#define VER_MICRO               1   /* 小版本号 */
+#define VER_MICRO               2   /* 小版本号 */
 
 /* 正式版发布日期 
  * (CXYQK599.CRMD120.E929) 的含义：
