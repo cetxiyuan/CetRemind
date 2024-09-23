@@ -10,6 +10,12 @@
 #include <QFileDialog>
 #include <QFile>
 
+#define DESC_CONTRIB_MULTIPLES  \
+    "加班换算倍数：法定日3倍，休息日2倍，工作日1.5倍（工作日：≥5.5小时5元午餐补贴，加班≥2小时20元晚餐补贴）"
+#define DESC_CONTRIB_CONVERSION_TABLE   "调休换算表: [0,16]-5% (16,24]-10% (24,36]-15% (36,N]-20%"
+
+#define TIP_CONTRIBUTION_INFO           tr("%1\n%2").arg(DESC_CONTRIB_MULTIPLES, DESC_CONTRIB_CONVERSION_TABLE)
+
 #define URL_AUTH_LOG                    "http://172.16.1.2/Passport/LoginAuth"
 #define URL_GET_WORKOVERTIMEDETAIL      "http://172.16.1.2:8082/WorkOvertime/GetWorkOvertimeDetailList"
 #define URL_GET_MONTHSIGNINFO           "http://172.16.1.2:8082/AttendanceBill/GetMonthSignInfo"
@@ -46,6 +52,7 @@ ContributionDialog::ContributionDialog(QWidget *parent) :
     m_settings->endGroup();
     m_contributionBase = contribBase.toInt();
     ui->baseLineEdit->setText(contribBase);
+    ui->tipLabel->setText(TIP_CONTRIBUTION_INFO);
 
     int column = 0;
     ui->tableWidget->setColumnWidth(column++, 160); // 部门
@@ -449,15 +456,15 @@ bool ContributionDialog::parseWorkOvertimeDetailListJSON(const QString &data)
         }
 
         int index = model->rowCount();
-        tblWidget->setRowCount(model->rowCount() + 5);
-        for (int col = 8; (8 == col); index += 1) {
+        tblWidget->setRowCount(model->rowCount() + 6);
+        for (int col = 5; (5 == col); index += 1) {
             QString strRealHoursTotal = QString::number(realHoursTotal, 'g', 6);
             QString strContHoursTotal = QString::number(contHoursTotal, 'g', 6);
-            tblWidget->setItem(index, col++, new QTableWidgetItem("总计/贡献(小时)"));
+            tblWidget->setItem(index, col++, new QTableWidgetItem("总计/贡献(时)"));
             tblWidget->setItem(index, col++, new QTableWidgetItem(strRealHoursTotal));
             tblWidget->setItem(index, col++, new QTableWidgetItem(strContHoursTotal));
         }
-        for (int col = 8; (8 == col); index += 1) {
+        for (int col = 5; (5 == col); index += 1) {
             QString strFactor;
             double maxTimeOff = 0.0;
             if (realHoursTotal > 36.0) {
@@ -473,11 +480,14 @@ bool ContributionDialog::parseWorkOvertimeDetailListJSON(const QString &data)
                 maxTimeOff = realHoursTotal * 0.05;
                 strFactor = "5%";
             }
+            //maxTimeOff = qRound(maxTimeOff * 2) / 2.0;  // 四舍五入到0.5
             QString strMaxTimeOff = QString::number(maxTimeOff, 'g', 6);
-            tblWidget->setItem(index, col++, new QTableWidgetItem("可调休(小时)/系数"));
+            tblWidget->setItem(index, col++, new QTableWidgetItem("可调休(时)/系数"));
             tblWidget->setItem(index, col++, new QTableWidgetItem(strMaxTimeOff));
             tblWidget->setItem(index, col++, new QTableWidgetItem(strFactor));
         }
+
+        index -= 2;
         for (int col = 8; (8 == col); index += 1) {
             QString strOvertimePayTotal = QString::number(overtimePayTotal, 'g', 6);
             QString strSubsidyTotal = QString::number(lunchSubsidyTotal + dinnerSubsidyTotal, 'g', 6);
@@ -505,6 +515,39 @@ bool ContributionDialog::parseWorkOvertimeDetailListJSON(const QString &data)
                                                      + dinnerSubsidyTotal, 'g', 6);
             tblWidget->setItem(index, col++, new QTableWidgetItem("总计(元)"));
             tblWidget->setItem(index, col++, new QTableWidgetItem(strAmountTotal));
+        }
+
+        index -= 1;
+        for (int col = 5; (5 == col); index += 1) {
+            double hoursNeed = 0.0;
+            double hoursOff = ui->hoursOffLineEdit->text().toDouble(nullptr);
+            if (hoursOff <= 0.8) { // [0-16 5%] 16 * 0.05 = 0.8
+                hoursNeed = hoursOff / 0.05;
+            } else if (hoursOff <= 2.4) { // (16-24 10%] 24 * 0.1 = 2.4
+                hoursNeed = (hoursOff / 0.1);
+                if (hoursNeed <= 16) hoursNeed = 16.5;
+            } else if (hoursOff <= 5.4) { // (24-36 15%] 36 * 0.15 = 5.4
+                hoursNeed = (hoursOff / 0.15);
+                if (hoursNeed <= 24) hoursNeed = 24.5;
+            } else { // (36-N 20%] N * 0.2
+                hoursNeed = hoursOff / 0.2;
+                if (hoursNeed <= 36) hoursNeed = 36.5;
+            }
+
+            // 小数点前5位有值 就转成 X.5 小时
+            hoursNeed = ((int)(hoursNeed * 10000) % 10000)? ((int)hoursNeed + 0.5) : hoursNeed;
+
+            double hoursStill = hoursNeed - realHoursTotal;
+            if (hoursStill < 0.0) hoursStill = 0.0;
+            qDebug() << "hoursOff" << hoursOff << "hoursNeed" << hoursNeed;
+
+            QString strHoursOff = QString::number(hoursOff);
+            QString strHoursNeed = QString::number(hoursNeed, 'g', 6);
+            QString strHoursStill = QString::number(hoursStill, 'g', 6);
+            tblWidget->setItem(index, col++, new QTableWidgetItem(tr("预存(%1H)：总需/还需(时)").arg(strHoursOff)));
+            //tblWidget->setItem(index, col++, new QTableWidgetItem(strHoursOff));
+            tblWidget->setItem(index, col++, new QTableWidgetItem(strHoursNeed));
+            tblWidget->setItem(index, col++, new QTableWidgetItem(strHoursStill));
         }
         tblWidget->setCurrentIndex(model->index(index, 10));
         m_tipBox.hide();
