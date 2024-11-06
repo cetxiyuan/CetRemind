@@ -53,7 +53,7 @@ static void customMessageHandler(QtMsgType type,
     outFile.open(QIODevice::WriteOnly | QIODevice::Append);
     QTextStream ts(&outFile);
     ts.setCodec("UTF-8");
-    ts << prefix << msg.toUtf8() << endl;
+    ts << prefix << msg.toUtf8() << "\n";
 }
 #endif  // (ENABLE_DEBUG_TOFILE > 0)
 
@@ -240,7 +240,7 @@ void MainWindow::doEventTimeout()
                                 QString command = ritem->remind().split('(').first();
                                 qDebug() << "remind()" << ritem->remind() << "command" << command;
                                 QProcess process;
-                                process.start(command);
+                                process.start(command, QStringList());
                                 process.waitForFinished(-1);
                                 process.close();
                             }

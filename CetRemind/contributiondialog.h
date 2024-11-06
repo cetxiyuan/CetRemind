@@ -5,7 +5,7 @@
 #include <QDateTime>
 #include <QMessageBox>
 #include <QUrl>
-#include <QMap>
+#include <QMultiMap>
 #include <QSettings>
 
 namespace Ui {
@@ -61,7 +61,7 @@ private:
         QString overTimeTypeName;
         int status;
     };
-    QMap<QString, contributionInfo> m_contrInfo; // 贡献的信息
+    QMultiMap<QString, contributionInfo> m_contrInfo; // 贡献的信息
 };
 
 #endif // CONTRIBUTIONDIALOG_H

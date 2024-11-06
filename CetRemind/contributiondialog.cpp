@@ -284,7 +284,7 @@ bool ContributionDialog::parseWorkOvertimeDetailListJSON(const QString &data)
 
             QString date = info.timeValue.split(" ").first().remove("-");
             if (3 /* 已撤销 */ != info.status) { // 不等于已撤销的才保存
-                m_contrInfo.insertMulti(date, info);
+                m_contrInfo.insert(date, info);
             }
         }
 
