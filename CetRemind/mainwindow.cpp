@@ -239,8 +239,11 @@ void MainWindow::doEventTimeout()
                                 emit messageBox->reject();
                                 QString command = ritem->remind().split('(').first();
                                 qDebug() << "remind()" << ritem->remind() << "command" << command;
+                                
                                 QProcess process;
-                                process.start(command, QStringList());
+                                QString program = command.split(" ").first();
+                                QStringList arguments(command.split(" ").mid(1));
+                                process.start(program, arguments);
                                 process.waitForFinished(-1);
                                 process.close();
                             }
@@ -355,7 +358,7 @@ void MainWindow::appendToRemindList(int id, RemindItem::Kind kind,
         }
         qDebug() << "weekIndex" << weekIndex << "append text" << text;
         
-        item->setSizeHint(QSize(item->sizeHint().width(), 35));
+        item->setSizeHint(QSize(0, 35));
         item->setText(text);
         ui->remindListWidget->addItem(item);
     }
