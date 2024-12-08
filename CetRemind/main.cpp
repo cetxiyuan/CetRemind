@@ -27,6 +27,11 @@ static void setApplicationStartup(bool isAutoStart)
 
 int main(int argc, char *argv[])
 {
+    /* 支持程序支持高分辨率自动调整 */
+    QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
+    /* 设置高 DPI 缩放因子的四舍五入策略 */
+    QGuiApplication::setHighDpiScaleFactorRoundingPolicy(Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
+
     QApplication a(argc, argv);
     
     QSharedMemory shared(QApplication::applicationName());      // 绑定共享内存
@@ -39,7 +44,8 @@ int main(int argc, char *argv[])
     shared.create(1);
 
     setApplicationStartup(true);
-    QApplication::setStyle(QStyleFactory::create(QStyleFactory::keys().last()));
+    QStringList list = QStyleFactory::keys();
+    QApplication::setStyle(QStyleFactory::create(list.last()));
 
     MainWindow w;
     w.show();

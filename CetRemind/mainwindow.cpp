@@ -424,7 +424,7 @@ void MainWindow::on_remindListWidget_customContextMenuRequested(const QPoint &po
     // 创建菜单，并向其中添加动作
     QMenu *contextMenu = new QMenu(this);
     QAction *deletes = contextMenu->addAction(tr("删除"));
-    connect(deletes, &deletes->triggered, [this]() {
+    connect(deletes, &QAction::triggered, [this]() {
         int row = ui->remindListWidget->currentRow();
         QListWidgetItem *item = ui->remindListWidget->takeItem(row);
         delete item;
@@ -432,7 +432,7 @@ void MainWindow::on_remindListWidget_customContextMenuRequested(const QPoint &po
     });
     
     QAction *details = contextMenu->addAction(tr("详情"));
-    connect(details, &details->triggered, [this]() {
+    connect(details, &QAction::triggered, [this]() {
         on_remindListWidget_itemDoubleClicked(ui->remindListWidget->currentItem());
     });
 
