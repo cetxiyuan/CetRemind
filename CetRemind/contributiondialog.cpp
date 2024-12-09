@@ -295,8 +295,9 @@ bool ContributionDialog::parseWorkOvertimeDetailListJSON(const QString &data)
         double dinnerSubsidyTotal = 0.0;    // 晚餐总补助的钱
         double contBonusTotal = 0.0;        // 贡献津贴
         double otherBonusTotal = 0.0;       // 其他津贴
-        for (int i = 0; i < m_dayHours.keys().size(); ++i) {
-            QString date = m_dayHours.keys().at(i);
+        QList<QString> dayHours = m_dayHours.keys();
+        for (int i = 0; i < dayHours.size(); ++i) {
+            QString date = dayHours.at(i);
             if (date.isEmpty()) continue;
 
             // 获取当前日期是 2：法定节假日 1：休息日 0：工作日
@@ -329,7 +330,8 @@ bool ContributionDialog::parseWorkOvertimeDetailListJSON(const QString &data)
             double dinnerSubsidy = 0.0; // 当天晚餐补贴
             double contHoursDay = 0.0;  // 贡献时长(单天)
             double overtimePay = 0.0;   // 加班费(单天)
-            if (!m_contrInfo.keys().contains(date)) {
+            QList<QString> contrInfo = m_contrInfo.keys();
+            if (!contrInfo.contains(date)) {
                 strTimeValue.append("-");
                 strContHours.append("0");
                 strOverTimeTypeName.append("-");

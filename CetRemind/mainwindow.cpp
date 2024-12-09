@@ -32,6 +32,7 @@ static void customMessageHandler(QtMsgType type,
     case QtWarningMsg: stype = "Warning"; break;
     case QtCriticalMsg: stype = "Critical"; break;
     case QtFatalMsg: stype = "Fatal"; abort(); break;
+    default: break;
     }
 
     // 前缀处理
@@ -236,7 +237,7 @@ void MainWindow::doEventTimeout()
                     connect(&timer, &QTimer::timeout, this, [=]() {
                             button->setText(tr("%1 秒后执行(%2").arg(--m_seconds).arg(cmdtip));
                             if (m_seconds <= 0) {
-                                emit messageBox->reject();
+                                messageBox->reject();
                                 QString command = ritem->remind().split('(').first();
                                 qDebug() << "remind()" << ritem->remind() << "command" << command;
                                 
@@ -424,7 +425,7 @@ void MainWindow::on_remindListWidget_customContextMenuRequested(const QPoint &po
     // 创建菜单，并向其中添加动作
     QMenu *contextMenu = new QMenu(this);
     QAction *deletes = contextMenu->addAction(tr("删除"));
-    connect(deletes, &QAction::triggered, [this]() {
+    connect(deletes, &QAction::triggered, this, [=]() {
         int row = ui->remindListWidget->currentRow();
         QListWidgetItem *item = ui->remindListWidget->takeItem(row);
         delete item;
@@ -432,7 +433,7 @@ void MainWindow::on_remindListWidget_customContextMenuRequested(const QPoint &po
     });
     
     QAction *details = contextMenu->addAction(tr("详情"));
-    connect(details, &QAction::triggered, [this]() {
+    connect(details, &QAction::triggered, this, [=]() {
         on_remindListWidget_itemDoubleClicked(ui->remindListWidget->currentItem());
     });
 
