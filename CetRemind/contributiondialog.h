@@ -55,6 +55,7 @@ private:
     int m_contributionBase; // 基数
     QMessageBox m_tipBox;
     QMap<QString, double> m_dayHours; // 每天工作的小时数
+    QMap<QString, QString> m_dayRecords; // 每天工作的打开记录
     struct contributionInfo {
         QString timeValue;
         double realHours;

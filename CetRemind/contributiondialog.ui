@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1249</width>
+    <width>1540</width>
     <height>567</height>
    </rect>
   </property>
@@ -254,6 +254,11 @@
      <column>
       <property name="text">
        <string>补贴(元)</string>
+      </property>
+     </column>
+     <column>
+      <property name="text">
+       <string>打卡记录</string>
       </property>
      </column>
     </widget>

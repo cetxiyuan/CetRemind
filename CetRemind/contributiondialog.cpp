@@ -32,7 +32,10 @@
 #define CONTRIBUTION_BASE_YUAN          2200
 #define CONTRIBUTION_DAYS               21.75
 
-#define CONTRIB_SETTINGS_PREFIX      "ContribConfig"
+#define CONTRIB_SETTINGS_PREFIX         "ContribConfig"
+
+#define FORMAT_DATE                     "yyyy-MM-dd"
+#define FORMAT_DATETIME                 FORMAT_DATE "Thh:mm:ss"
 
 ContributionDialog::ContributionDialog(QWidget *parent) :
     QDialog(parent)
@@ -66,6 +69,7 @@ ContributionDialog::ContributionDialog(QWidget *parent) :
     ui->tableWidget->setColumnWidth(column++, 120); // 状态
     ui->tableWidget->setColumnWidth(column++, 80);  // 加班费
     ui->tableWidget->setColumnWidth(column++, 80);  // 补贴
+    ui->tableWidget->setColumnWidth(column++, 290); // 打卡记录
     ui->tableWidget->setRowHeight(0, 300);
 
     QDate curDate = QDate::currentDate();
@@ -74,8 +78,8 @@ ContributionDialog::ContributionDialog(QWidget *parent) :
     curDate = curDate.addMonths(-1); // 上个月
     QDate startDate(curDate.year(), curDate.month(), 26);
     
-    ui->startTimeLineEdit->setText(startDate.toString("yyyy-MM-dd"));
-    ui->endTimeLineEdit->setText(endDate.toString("yyyy-MM-dd"));
+    ui->startTimeLineEdit->setText(startDate.toString(FORMAT_DATE));
+    ui->endTimeLineEdit->setText(endDate.toString(FORMAT_DATE));
 
     connect(m_manager, &QNetworkAccessManager::finished, this, &ContributionDialog::doReplyFinished);
 }
@@ -169,8 +173,8 @@ void ContributionDialog::getWorkOvertimeDetailList(void)
     
     QString startTime = ui->startTimeLineEdit->text();
     QString endTime = ui->endTimeLineEdit->text();
-    QDate startDate = QDate::fromString(startTime, "yyyy-MM-dd");
-    QDate endDate = QDate::fromString(endTime, "yyyy-MM-dd");
+    QDate startDate = QDate::fromString(startTime, FORMAT_DATE);
+    QDate endDate = QDate::fromString(endTime, FORMAT_DATE);
     
     QJsonObject data;
     data.insert("FlowState", "99");
@@ -192,8 +196,8 @@ void ContributionDialog::getWorkOvertimeDetailList(void)
 // 请求打卡记录
 void ContributionDialog::getMonthSignInfo(void)
 {
-    QDate startDate = QDate::fromString(ui->startTimeLineEdit->text(), "yyyy-MM-dd");
-    QDate endDate = QDate::fromString(ui->endTimeLineEdit->text(), "yyyy-MM-dd");
+    QDate startDate = QDate::fromString(ui->startTimeLineEdit->text(), FORMAT_DATE);
+    QDate endDate = QDate::fromString(ui->endTimeLineEdit->text(), FORMAT_DATE);
 
     m_tipBox.setWindowTitle(tr("提示框"));
     m_tipBox.setText(tr("数据加载中，请稍等...\t"));
@@ -201,6 +205,7 @@ void ContributionDialog::getMonthSignInfo(void)
 
     // 获取每天的工作时数
     m_dayHours.clear();
+    m_dayRecords.clear();
     qDebug() << "startDate" << startDate << "endDate" << endDate;
     while (startDate < endDate || startDate.month() == endDate.month()) {
         QJsonObject data;
@@ -256,308 +261,312 @@ bool ContributionDialog::parseWorkOvertimeDetailListJSON(const QString &data)
     QAbstractItemModel *model = tblWidget->model();
     model->removeRows(0, model->rowCount());
 
-    if (document.isObject()) {
-        QJsonObject root = document.object();
-        if (root.isEmpty()) return false;
+    if (!document.isObject())
+        return false;
 
-        QJsonArray rows = root.value("rows").toArray();
-        if (rows.isEmpty()) return false;
+    QJsonObject root = document.object();
+    if (root.isEmpty()) return false;
 
-        QString deptName;
-        QString employeeName;
-        for (int i = 0; i < rows.size(); ++i) {
-            QJsonObject row = rows.at(i).toObject();
-            if (row.isEmpty())
-                continue;
+    QJsonArray rows = root.value("rows").toArray();
+    if (rows.isEmpty()) return false;
 
-            deptName = row.value("DeptName").toString();
-            employeeName = row.value("EmployeeName").toString();
+    QString deptName;
+    QString employeeName;
+    for (int i = 0; i < rows.size(); ++i) {
+        QJsonObject row = rows.at(i).toObject();
+        if (row.isEmpty())
+            continue;
 
-            contributionInfo info;
-            info.timeValue        = row.value("TimeValue").toString();
-            info.realHours        = row.value("RealHours").toDouble();
-            info.overTimeTypeName = row.value("OverTimeTypeName").toString();
-            info.status           = row.value("Status").toInt();
-            qDebug() << "deptName" << i << deptName << "employeeName" << employeeName
-                     << "timeValue" << info.timeValue << "realHours" << info.realHours
-                     << "overTimeTypeName" << info.overTimeTypeName << "status" << info.status;
+        deptName = row.value("DeptName").toString();
+        employeeName = row.value("EmployeeName").toString();
 
-            QString date = info.timeValue.split(" ").first().remove("-");
-            if (3 /* 已撤销 */ != info.status) { // 不等于已撤销的才保存
-                m_contrInfo.insert(date, info);
-            }
+        contributionInfo info;
+        info.timeValue        = row.value("TimeValue").toString();
+        info.realHours        = row.value("RealHours").toDouble();
+        info.overTimeTypeName = row.value("OverTimeTypeName").toString();
+        info.status           = row.value("Status").toInt();
+        qDebug() << "deptName" << i << deptName << "employeeName" << employeeName
+                 << "timeValue" << info.timeValue << "realHours" << info.realHours
+                 << "overTimeTypeName" << info.overTimeTypeName << "status" << info.status;
+
+        QString date = info.timeValue.split(" ").first().remove("-");
+        if (3 /* 已撤销 */ != info.status) { // 不等于已撤销的才保存
+            m_contrInfo.insert(date, info);
         }
-
-        double realHoursTotal = 0.0;        // 总计时长(贡献+调休)
-        double contHoursTotal = 0.0;        // 贡献时长
-        double overtimePayTotal = 0.0;      // 总加班费
-        double lunchSubsidyTotal = 0.0;     // 午餐总补助的钱
-        double dinnerSubsidyTotal = 0.0;    // 晚餐总补助的钱
-        double contBonusTotal = 0.0;        // 贡献津贴
-        double otherBonusTotal = 0.0;       // 其他津贴
-        QList<QString> dayHours = m_dayHours.keys();
-        for (int i = 0; i < dayHours.size(); ++i) {
-            QString date = dayHours.at(i);
-            if (date.isEmpty()) continue;
-
-            // 获取当前日期是 2：法定节假日 1：休息日 0：工作日
-            startRequest(METHOD_GET, tr("%1%2").arg(URL_GET_FESTIVALHOLIDAY, date));
-            QEventLoop eventLoop; // 挂起等待服务器响应
-            connect(m_manager, &QNetworkAccessManager::finished, &eventLoop, &QEventLoop::quit);
-            eventLoop.exec(QEventLoop::ExcludeUserInputEvents);
-
-            QString strHolidayType;
-            switch (m_holidayType) {
-                case 0: strHolidayType = tr("工作日"); break; // 0：工作日
-                case 1: strHolidayType = tr("休息日"); break; // 1：休息日
-                case 2: strHolidayType = tr("法定节假日"); break; // 2：法定节假日
-                default: strHolidayType = tr("未知"); break;
-            }
-
-            double workhours = (double)m_dayHours.value(date);
-            // 午餐补助 工作日工作至少5.5小时才有5元午餐补贴
-            double lunchSubsidy = (0 == m_holidayType && workhours >= 5.5)? 5.0 : 0.0;
-            qDebug() << QTime::currentTime() << "date" << date << "holidayType" 
-                     << strHolidayType
-                     << "workhours" << workhours << "lunchSubsidy" << lunchSubsidy;
-
-            QString strTimeValue;
-            QString strContHours;
-            QString strOverTimeTypeName;
-            QString strStatus;
-            QString strOvertimePay;
-            QString strSubsidy;
-            double dinnerSubsidy = 0.0; // 当天晚餐补贴
-            double contHoursDay = 0.0;  // 贡献时长(单天)
-            double overtimePay = 0.0;   // 加班费(单天)
-            QList<QString> contrInfo = m_contrInfo.keys();
-            if (!contrInfo.contains(date)) {
-                strTimeValue.append("-");
-                strContHours.append("0");
-                strOverTimeTypeName.append("-");
-                strStatus.append("-");
-                strOvertimePay.append("0");
-                strSubsidy = QString::number(lunchSubsidy, 'g', 2);
-            } else {
-                QList<contributionInfo> infos = m_contrInfo.values(date);
-                for (int n = 0; n < infos.size(); ++n) {
-                    contributionInfo info = (contributionInfo)infos.at(n);
-
-                    switch (info.status) {
-                        case 0: strStatus = tr("审批中"); break;
-                        case 1: strStatus = tr("审批通过"); break;
-                        case 3: strStatus = tr("已撤销"); break;
-                        default: qDebug() << "status error" << info.status; break;
-                    }
-                    if (info.status == 3) info.realHours = 0.0; // 已撤销 工作时数清零
-                    if (info.overTimeTypeName.isEmpty()) info.overTimeTypeName.append("-");
-
-                    double multiple = 0.0;
-                    switch (m_holidayType) {
-                        case 0: multiple = 1.5; break; // 0：工作日 加班1.5倍
-                        case 1: multiple = 2.0; break; // 1：休息日 加班2.0倍
-                        case 2: multiple = 3.0; break; // 2：法定节假日 加班3.0倍
-                        default: break;
-                    }
-
-                    /* 工作日 真实加班超过5个小时 说明表示是公司年假调休假期 */
-                    if (0 == m_holidayType && info.realHours > 5.0) {
-                        m_holidayType = 1;
-                        strHolidayType = tr("休息日(公司)");
-                        multiple = 2.0;
-                        
-                        workhours = info.realHours;
-                    } else if (0 != m_holidayType) {
-                        workhours = info.realHours;
-                    } else {
-                        workhours += info.realHours;
-                    }
-
-                    /* 审批中 && 审批通过 && 领贡献补贴 && 节假类型有效 */
-                    if (info.status <= 1 && m_holidayType >= 0 && m_holidayType <= 2) {
-                        if (!info.overTimeTypeName.contains("补休")) {
-                            double cost = m_contributionBase / CONTRIBUTION_DAYS 
-                                            / 8 * multiple * info.realHours;
-                            overtimePay += cost;
-                            overtimePayTotal += cost;      // 总加班费
-                            contHoursTotal += info.realHours;     // 贡献时长
-                            if (contHoursTotal < 36) {
-                                contBonusTotal += cost;
-                            } else {
-                                otherBonusTotal += cost;
-                            }
-                            qDebug() << "contHoursTotal" << contHoursTotal 
-                                     << "info.realHours" << info.realHours
-                                     << "overtimePay" << overtimePay
-                                     << "contBonusTotal" << contBonusTotal
-                                     << "otherBonusTotal" << otherBonusTotal;
-                        }
-                        
-                        /* 工作日加班至少2小时才有晚餐补贴 */
-                        if (0 == m_holidayType && info.realHours >= 2.0) {
-                            dinnerSubsidy = 20.0;
-                        }
-                    }
-
-                    realHoursTotal     += info.realHours;         // 总计时长
-                    contHoursDay       += info.realHours;
-                    
-                    strContHours        = QString::number(contHoursDay, 'g', 2);
-                    strOvertimePay      = QString::number(overtimePay, 'g', 4);
-                    strSubsidy          = QString::number(lunchSubsidy + dinnerSubsidy, 'g', 2);
-                    if (0 == n) {
-                        strTimeValue.append(info.timeValue);
-                        strOverTimeTypeName.append(info.overTimeTypeName);
-                    } else {
-                        int index = info.timeValue.indexOf(" ");
-                        strTimeValue.append(";" + info.timeValue.mid(index));
-                        if (!strOverTimeTypeName.endsWith(info.overTimeTypeName))
-                            strOverTimeTypeName.append("|" + info.overTimeTypeName);
-                    }
-
-                    qDebug() << QTime::currentTime() << "date" << date << "workhours" << workhours 
-                             << "timeValue" << info.timeValue << "realHours" << info.realHours
-                             << "status" << info.status;
-                }
-            }
-
-            lunchSubsidyTotal += lunchSubsidy;      // 午餐总补贴
-            dinnerSubsidyTotal += dinnerSubsidy;    // 晚餐总补贴
-            otherBonusTotal += lunchSubsidy + dinnerSubsidy;
-
-            QString timeValue = strTimeValue;
-            if (strTimeValue.contains(";")) { // 单天多个贡献用省略号 在提醒中体现
-                timeValue = strTimeValue.split(";").first() + " ...";
-            }
-            QTableWidgetItem *deptNameItem = new QTableWidgetItem(deptName);
-            QTableWidgetItem *employeeNameItem = new QTableWidgetItem(employeeName);
-            QTableWidgetItem *dateItem = new QTableWidgetItem(date);
-            QTableWidgetItem *workhoursItem = new QTableWidgetItem(QString::number(workhours, 'g', 3));
-            QTableWidgetItem *holidayTypeItem = new QTableWidgetItem(strHolidayType);
-            QTableWidgetItem *timeValueItem = new QTableWidgetItem(timeValue);
-            QTableWidgetItem *applyHoursItem = new QTableWidgetItem(strContHours);
-            QTableWidgetItem *overTimeTypeNameItem = new QTableWidgetItem(strOverTimeTypeName);
-            QTableWidgetItem *statusItem = new QTableWidgetItem(strStatus);
-            QTableWidgetItem *overtimePayItem = new QTableWidgetItem(strOvertimePay);
-            QTableWidgetItem *subsidyItem = new QTableWidgetItem(strSubsidy);
-            timeValueItem->setToolTip(strTimeValue);
-
-            int column = 0;
-            tblWidget->setRowCount(model->rowCount() + 1);
-            tblWidget->setItem(i, column++, deptNameItem);
-            tblWidget->setItem(i, column++, employeeNameItem);
-            tblWidget->setItem(i, column++, dateItem);
-            tblWidget->setItem(i, column++, workhoursItem);
-            tblWidget->setItem(i, column++, holidayTypeItem);
-            tblWidget->setItem(i, column++, timeValueItem);
-            tblWidget->setItem(i, column++, applyHoursItem);
-            tblWidget->setItem(i, column++, overTimeTypeNameItem);
-            tblWidget->setItem(i, column++, statusItem);
-            tblWidget->setItem(i, column++, overtimePayItem);
-            tblWidget->setItem(i, column++, subsidyItem);
-        }
-
-        int index = model->rowCount();
-        tblWidget->setRowCount(model->rowCount() + 6);
-        for (int col = 5; (5 == col); index += 1) {
-            QString strRealHoursTotal = QString::number(realHoursTotal, 'g', 6);
-            QString strContHoursTotal = QString::number(contHoursTotal, 'g', 6);
-            tblWidget->setItem(index, col++, new QTableWidgetItem("总计/贡献(时)"));
-            tblWidget->setItem(index, col++, new QTableWidgetItem(strRealHoursTotal));
-            tblWidget->setItem(index, col++, new QTableWidgetItem(strContHoursTotal));
-        }
-        for (int col = 5; (5 == col); index += 1) {
-            QString strFactor;
-            double maxTimeOff = 0.0;
-            if (realHoursTotal > 36.0) {
-                maxTimeOff = realHoursTotal * 0.20;
-                strFactor = "20%";
-            } else if (realHoursTotal > 24.0) {
-                maxTimeOff = realHoursTotal * 0.15;
-                strFactor = "15%";
-            } else if (realHoursTotal > 16.0) {
-                maxTimeOff = realHoursTotal * 0.10;
-                strFactor = "10%";
-            } else {
-                maxTimeOff = realHoursTotal * 0.05;
-                strFactor = "5%";
-            }
-            //maxTimeOff = qRound(maxTimeOff * 2) / 2.0;  // 四舍五入到0.5
-            QString strMaxTimeOff = QString::number(maxTimeOff, 'g', 6);
-            tblWidget->setItem(index, col++, new QTableWidgetItem("可调休(时)/系数"));
-            tblWidget->setItem(index, col++, new QTableWidgetItem(strMaxTimeOff));
-            tblWidget->setItem(index, col++, new QTableWidgetItem(strFactor));
-        }
-
-        index -= 2;
-        for (int col = 8; (8 == col); index += 1) {
-            QString strOvertimePayTotal = QString::number(overtimePayTotal, 'g', 6);
-            QString strSubsidyTotal = QString::number(lunchSubsidyTotal + dinnerSubsidyTotal, 'g', 6);
-            tblWidget->setItem(index, col++, new QTableWidgetItem("总计单项(元)"));
-            tblWidget->setItem(index, col++, new QTableWidgetItem(strOvertimePayTotal));
-            tblWidget->setItem(index, col++, new QTableWidgetItem(strSubsidyTotal));
-        }
-        for (int col = 8; (8 == col); index += 1) {
-            #if 0
-            QString strContBonusTotal = QString::number(overtimePayTotal + dinnerSubsidyTotal, 'g', 6);
-            QString strOtherBonusTotal = QString::number(lunchSubsidyTotal, 'g', 6);
-            tblWidget->setItem(index, col++, new QTableWidgetItem("贡献/其他津贴"));
-            tblWidget->setItem(index, col++, new QTableWidgetItem(strContBonusTotal));
-            tblWidget->setItem(index, col++, new QTableWidgetItem(strOtherBonusTotal));
-            #endif
-            
-            QString strContBonusTotal = QString::number(contBonusTotal, 'g', 6);
-            QString strOtherBonusTotal = QString::number(otherBonusTotal, 'g', 6);
-            tblWidget->setItem(index, col++, new QTableWidgetItem("贡献/其他津贴(元)"));
-            tblWidget->setItem(index, col++, new QTableWidgetItem(strContBonusTotal));
-            tblWidget->setItem(index, col++, new QTableWidgetItem(strOtherBonusTotal));
-        }
-        for (int col = 8; (8 == col); index += 1) {
-            QString strAmountTotal = QString::number(overtimePayTotal + lunchSubsidyTotal 
-                                                     + dinnerSubsidyTotal, 'g', 6);
-            tblWidget->setItem(index, col++, new QTableWidgetItem("总计(元)"));
-            tblWidget->setItem(index, col++, new QTableWidgetItem(strAmountTotal));
-        }
-
-        index -= 1;
-        for (int col = 5; (5 == col); index += 1) {
-            double hoursNeed = 0.0;
-            double hoursOff = ui->hoursOffLineEdit->text().toDouble(nullptr);
-            if (hoursOff <= 0.8) { // [0-16 5%] 16 * 0.05 = 0.8
-                hoursNeed = hoursOff / 0.05;
-            } else if (hoursOff <= 2.4) { // (16-24 10%] 24 * 0.1 = 2.4
-                hoursNeed = (hoursOff / 0.1);
-                if (hoursNeed <= 16) hoursNeed = 16.5;
-            } else if (hoursOff <= 5.4) { // (24-36 15%] 36 * 0.15 = 5.4
-                hoursNeed = (hoursOff / 0.15);
-                if (hoursNeed <= 24) hoursNeed = 24.5;
-            } else { // (36-N 20%] N * 0.2
-                hoursNeed = hoursOff / 0.2;
-                if (hoursNeed <= 36) hoursNeed = 36.5;
-            }
-
-            // 小数点前5位有值 就转成 X.5 小时
-            hoursNeed = ((int)(hoursNeed * 10000) % 10000)? ((int)hoursNeed + 0.5) : hoursNeed;
-
-            double hoursStill = hoursNeed - realHoursTotal;
-            if (hoursStill < 0.0) hoursStill = 0.0;
-            qDebug() << "hoursOff" << hoursOff << "hoursNeed" << hoursNeed;
-
-            QString strHoursOff = QString::number(hoursOff);
-            QString strHoursNeed = QString::number(hoursNeed, 'g', 6);
-            QString strHoursStill = QString::number(hoursStill, 'g', 6);
-            tblWidget->setItem(index, col++, new QTableWidgetItem(tr("预存(%1H)：总需/还需(时)").arg(strHoursOff)));
-            //tblWidget->setItem(index, col++, new QTableWidgetItem(strHoursOff));
-            tblWidget->setItem(index, col++, new QTableWidgetItem(strHoursNeed));
-            tblWidget->setItem(index, col++, new QTableWidgetItem(strHoursStill));
-        }
-        tblWidget->setCurrentIndex(model->index(index, 10));
-        m_tipBox.hide();
     }
+
+    double realHoursTotal = 0.0;        // 总计时长(贡献+调休)
+    double contHoursTotal = 0.0;        // 贡献时长
+    double overtimePayTotal = 0.0;      // 总加班费
+    double lunchSubsidyTotal = 0.0;     // 午餐总补助的钱
+    double dinnerSubsidyTotal = 0.0;    // 晚餐总补助的钱
+    double contBonusTotal = 0.0;        // 贡献津贴
+    double otherBonusTotal = 0.0;       // 其他津贴
+    QList<QString> dayHours = m_dayHours.keys();
+    for (int i = 0; i < dayHours.size(); ++i) {
+        QString date = dayHours.at(i);
+        if (date.isEmpty()) continue;
+
+        // 获取当前日期是 2：法定节假日 1：休息日 0：工作日
+        startRequest(METHOD_GET, tr("%1%2").arg(URL_GET_FESTIVALHOLIDAY, date));
+        QEventLoop eventLoop; // 挂起等待服务器响应
+        connect(m_manager, &QNetworkAccessManager::finished, &eventLoop, &QEventLoop::quit);
+        eventLoop.exec(QEventLoop::ExcludeUserInputEvents);
+
+        QString strHolidayType;
+        switch (m_holidayType) {
+            case 0: strHolidayType = tr("工作日"); break; // 0：工作日
+            case 1: strHolidayType = tr("休息日"); break; // 1：休息日
+            case 2: strHolidayType = tr("法定节假日"); break; // 2：法定节假日
+            default: strHolidayType = tr("未知"); break;
+        }
+
+        double workhours = (double)m_dayHours.value(date);
+        // 午餐补助 工作日工作至少5.5小时才有5元午餐补贴
+        double lunchSubsidy = (0 == m_holidayType && workhours >= 5.5)? 5.0 : 0.0;
+        qDebug() << QTime::currentTime() << "date" << date << "holidayType" 
+                 << strHolidayType
+                 << "workhours" << workhours << "lunchSubsidy" << lunchSubsidy;
+
+        QString strTimeValue;
+        QString strContHours;
+        QString strOverTimeTypeName;
+        QString strStatus;
+        QString strOvertimePay;
+        QString strSubsidy;
+        double dinnerSubsidy = 0.0; // 当天晚餐补贴
+        double contHoursDay = 0.0;  // 贡献时长(单天)
+        double overtimePay = 0.0;   // 加班费(单天)
+        QList<QString> contrInfo = m_contrInfo.keys();
+        if (!contrInfo.contains(date)) {
+            strTimeValue.append("-");
+            strContHours.append("0");
+            strOverTimeTypeName.append("-");
+            strStatus.append("-");
+            strOvertimePay.append("0");
+            strSubsidy = QString::number(lunchSubsidy, 'g', 2);
+        } else {
+            QList<contributionInfo> infos = m_contrInfo.values(date);
+            for (int n = 0; n < infos.size(); ++n) {
+                contributionInfo info = (contributionInfo)infos.at(n);
+
+                switch (info.status) {
+                    case 0: strStatus = tr("审批中"); break;
+                    case 1: strStatus = tr("审批通过"); break;
+                    case 3: strStatus = tr("已撤销"); break;
+                    default: qDebug() << "status error" << info.status; break;
+                }
+                if (info.status == 3) info.realHours = 0.0; // 已撤销 工作时数清零
+                if (info.overTimeTypeName.isEmpty()) info.overTimeTypeName.append("-");
+
+                double multiple = 0.0;
+                switch (m_holidayType) {
+                    case 0: multiple = 1.5; break; // 0：工作日 加班1.5倍
+                    case 1: multiple = 2.0; break; // 1：休息日 加班2.0倍
+                    case 2: multiple = 3.0; break; // 2：法定节假日 加班3.0倍
+                    default: break;
+                }
+
+                /* 工作日 真实加班超过5个小时 说明表示是公司年假调休假期 */
+                if (0 == m_holidayType && info.realHours > 5.0) {
+                    m_holidayType = 1;
+                    strHolidayType = tr("休息日(公司)");
+                    multiple = 2.0;
+                    
+                    workhours = info.realHours;
+                } else if (0 != m_holidayType) {
+                    workhours = info.realHours;
+                } else {
+                    workhours += info.realHours;
+                }
+
+                /* 审批中 && 审批通过 && 领贡献补贴 && 节假类型有效 */
+                if (info.status <= 1 && m_holidayType >= 0 && m_holidayType <= 2) {
+                    if (!info.overTimeTypeName.contains("补休")) {
+                        double cost = m_contributionBase / CONTRIBUTION_DAYS 
+                                        / 8 * multiple * info.realHours;
+                        overtimePay += cost;
+                        overtimePayTotal += cost;      // 总加班费
+                        contHoursTotal += info.realHours;     // 贡献时长
+                        if (contHoursTotal < 36) {
+                            contBonusTotal += cost;
+                        } else {
+                            otherBonusTotal += cost;
+                        }
+                        qDebug() << "contHoursTotal" << contHoursTotal 
+                                 << "info.realHours" << info.realHours
+                                 << "overtimePay" << overtimePay
+                                 << "contBonusTotal" << contBonusTotal
+                                 << "otherBonusTotal" << otherBonusTotal;
+                    }
+                    
+                    /* 工作日加班至少2小时才有晚餐补贴 */
+                    if (0 == m_holidayType && info.realHours >= 2.0) {
+                        dinnerSubsidy = 20.0;
+                    }
+                }
+
+                realHoursTotal     += info.realHours;         // 总计时长
+                contHoursDay       += info.realHours;
+                
+                strContHours        = QString::number(contHoursDay, 'g', 2);
+                strOvertimePay      = QString::number(overtimePay, 'g', 4);
+                strSubsidy          = QString::number(lunchSubsidy + dinnerSubsidy, 'g', 2);
+                if (0 == n) {
+                    strTimeValue.append(info.timeValue);
+                    strOverTimeTypeName.append(info.overTimeTypeName);
+                } else {
+                    int index = info.timeValue.indexOf(" ");
+                    strTimeValue.append(";" + info.timeValue.mid(index));
+                    if (!strOverTimeTypeName.endsWith(info.overTimeTypeName))
+                        strOverTimeTypeName.append("|" + info.overTimeTypeName);
+                }
+
+                qDebug() << QTime::currentTime() << "date" << date << "workhours" << workhours 
+                         << "timeValue" << info.timeValue << "realHours" << info.realHours
+                         << "status" << info.status;
+            }
+        }
+
+        lunchSubsidyTotal += lunchSubsidy;      // 午餐总补贴
+        dinnerSubsidyTotal += dinnerSubsidy;    // 晚餐总补贴
+        otherBonusTotal += lunchSubsidy + dinnerSubsidy;
+
+        QString timeValue = strTimeValue;
+        if (strTimeValue.contains(";")) { // 单天多个贡献用省略号 在提醒中体现
+            timeValue = strTimeValue.split(";").first() + " ...";
+        }
+        QTableWidgetItem *deptNameItem = new QTableWidgetItem(deptName); // 部门
+        QTableWidgetItem *employeeNameItem = new QTableWidgetItem(employeeName); // 姓名
+        QTableWidgetItem *dateItem = new QTableWidgetItem(date);
+        QTableWidgetItem *workhoursItem = new QTableWidgetItem(QString::number(workhours, 'g', 3));
+        QTableWidgetItem *holidayTypeItem = new QTableWidgetItem(strHolidayType);
+        QTableWidgetItem *timeValueItem = new QTableWidgetItem(timeValue);
+        QTableWidgetItem *applyHoursItem = new QTableWidgetItem(strContHours);
+        QTableWidgetItem *overTimeTypeNameItem = new QTableWidgetItem(strOverTimeTypeName);
+        QTableWidgetItem *statusItem = new QTableWidgetItem(strStatus);
+        QTableWidgetItem *overtimePayItem = new QTableWidgetItem(strOvertimePay); // 加班费
+        QTableWidgetItem *subsidyItem = new QTableWidgetItem(strSubsidy); // 补贴
+        QTableWidgetItem *recordItem = new QTableWidgetItem(m_dayRecords.value(date)); // 打卡记录
+        timeValueItem->setToolTip(strTimeValue);
+
+        int column = 0;
+        tblWidget->setRowCount(model->rowCount() + 1);
+        tblWidget->setItem(i, column++, deptNameItem);
+        tblWidget->setItem(i, column++, employeeNameItem);
+        tblWidget->setItem(i, column++, dateItem);
+        tblWidget->setItem(i, column++, workhoursItem);
+        tblWidget->setItem(i, column++, holidayTypeItem);
+        tblWidget->setItem(i, column++, timeValueItem);
+        tblWidget->setItem(i, column++, applyHoursItem);
+        tblWidget->setItem(i, column++, overTimeTypeNameItem);
+        tblWidget->setItem(i, column++, statusItem);
+        tblWidget->setItem(i, column++, overtimePayItem);
+        tblWidget->setItem(i, column++, subsidyItem);
+        tblWidget->setItem(i, column++, recordItem);
+    }
+
+    int index = model->rowCount();
+    tblWidget->setRowCount(model->rowCount() + 6);
+    for (int col = 5; (5 == col); index += 1) {
+        QString strRealHoursTotal = QString::number(realHoursTotal, 'g', 6);
+        QString strContHoursTotal = QString::number(contHoursTotal, 'g', 6);
+        tblWidget->setItem(index, col++, new QTableWidgetItem("总计/贡献(时)"));
+        tblWidget->setItem(index, col++, new QTableWidgetItem(strRealHoursTotal));
+        tblWidget->setItem(index, col++, new QTableWidgetItem(strContHoursTotal));
+    }
+    for (int col = 5; (5 == col); index += 1) {
+        QString strFactor;
+        double maxTimeOff = 0.0;
+        if (realHoursTotal > 36.0) {
+            maxTimeOff = realHoursTotal * 0.20;
+            strFactor = "20%";
+        } else if (realHoursTotal > 24.0) {
+            maxTimeOff = realHoursTotal * 0.15;
+            strFactor = "15%";
+        } else if (realHoursTotal > 16.0) {
+            maxTimeOff = realHoursTotal * 0.10;
+            strFactor = "10%";
+        } else {
+            maxTimeOff = realHoursTotal * 0.05;
+            strFactor = "5%";
+        }
+        //maxTimeOff = qRound(maxTimeOff * 2) / 2.0;  // 四舍五入到0.5
+        QString strMaxTimeOff = QString::number(maxTimeOff, 'g', 6);
+        tblWidget->setItem(index, col++, new QTableWidgetItem("可调休(时)/系数"));
+        tblWidget->setItem(index, col++, new QTableWidgetItem(strMaxTimeOff));
+        tblWidget->setItem(index, col++, new QTableWidgetItem(strFactor));
+    }
+
+    index -= 2;
+    for (int col = 8; (8 == col); index += 1) {
+        QString strOvertimePayTotal = QString::number(overtimePayTotal, 'g', 6);
+        QString strSubsidyTotal = QString::number(lunchSubsidyTotal + dinnerSubsidyTotal, 'g', 6);
+        tblWidget->setItem(index, col++, new QTableWidgetItem("总计单项(元)"));
+        tblWidget->setItem(index, col++, new QTableWidgetItem(strOvertimePayTotal));
+        tblWidget->setItem(index, col++, new QTableWidgetItem(strSubsidyTotal));
+    }
+    for (int col = 8; (8 == col); index += 1) {
+        #if 0
+        QString strContBonusTotal = QString::number(overtimePayTotal + dinnerSubsidyTotal, 'g', 6);
+        QString strOtherBonusTotal = QString::number(lunchSubsidyTotal, 'g', 6);
+        tblWidget->setItem(index, col++, new QTableWidgetItem("贡献/其他津贴"));
+        tblWidget->setItem(index, col++, new QTableWidgetItem(strContBonusTotal));
+        tblWidget->setItem(index, col++, new QTableWidgetItem(strOtherBonusTotal));
+        #endif
+        
+        QString strContBonusTotal = QString::number(contBonusTotal, 'g', 6);
+        QString strOtherBonusTotal = QString::number(otherBonusTotal, 'g', 6);
+        tblWidget->setItem(index, col++, new QTableWidgetItem("贡献/其他津贴(元)"));
+        tblWidget->setItem(index, col++, new QTableWidgetItem(strContBonusTotal));
+        tblWidget->setItem(index, col++, new QTableWidgetItem(strOtherBonusTotal));
+    }
+    for (int col = 8; (8 == col); index += 1) {
+        QString strAmountTotal = QString::number(overtimePayTotal + lunchSubsidyTotal 
+                                                 + dinnerSubsidyTotal, 'g', 6);
+        tblWidget->setItem(index, col++, new QTableWidgetItem("总计(元)"));
+        tblWidget->setItem(index, col++, new QTableWidgetItem(strAmountTotal));
+    }
+
+    index -= 1;
+    for (int col = 5; (5 == col); index += 1) {
+        double hoursNeed = 0.0;
+        double hoursOff = ui->hoursOffLineEdit->text().toDouble(nullptr);
+        if (hoursOff <= 0.8) { // [0-16 5%] 16 * 0.05 = 0.8
+            hoursNeed = hoursOff / 0.05;
+        } else if (hoursOff <= 2.4) { // (16-24 10%] 24 * 0.1 = 2.4
+            hoursNeed = (hoursOff / 0.1);
+            if (hoursNeed <= 16) hoursNeed = 16.5;
+        } else if (hoursOff <= 5.4) { // (24-36 15%] 36 * 0.15 = 5.4
+            hoursNeed = (hoursOff / 0.15);
+            if (hoursNeed <= 24) hoursNeed = 24.5;
+        } else { // (36-N 20%] N * 0.2
+            hoursNeed = hoursOff / 0.2;
+            if (hoursNeed <= 36) hoursNeed = 36.5;
+        }
+
+        // 小数点前5位有值 就转成 X.5 小时
+        hoursNeed = ((int)(hoursNeed * 10000) % 10000)? ((int)hoursNeed + 0.5) : hoursNeed;
+
+        double hoursStill = hoursNeed - realHoursTotal;
+        if (hoursStill < 0.0) hoursStill = 0.0;
+        qDebug() << "hoursOff" << hoursOff << "hoursNeed" << hoursNeed;
+
+        QString strHoursOff = QString::number(hoursOff);
+        QString strHoursNeed = QString::number(hoursNeed, 'g', 6);
+        QString strHoursStill = QString::number(hoursStill, 'g', 6);
+        tblWidget->setItem(index, col++, new QTableWidgetItem(tr("预存(%1H)：总需/还需(时)").arg(strHoursOff)));
+        //tblWidget->setItem(index, col++, new QTableWidgetItem(strHoursOff));
+        tblWidget->setItem(index, col++, new QTableWidgetItem(strHoursNeed));
+        tblWidget->setItem(index, col++, new QTableWidgetItem(strHoursStill));
+    }
+    tblWidget->setCurrentIndex(model->index(index, 10));
+    m_tipBox.hide();
 
     return true;
 }
 
+// 月份打开记录
 bool ContributionDialog::parseMonthSignInfoJSON(const QString &data)
 {
     QJsonParseError errRpt;
@@ -567,84 +576,96 @@ bool ContributionDialog::parseMonthSignInfoJSON(const QString &data)
         return false;
     }
 
-    if (document.isObject()) {
-        QJsonObject root = document.object();
-        if (root.isEmpty()) return false;
+    if (!document.isObject())
+        return false;
 
-        int total = root.value("total").toInt();
-        if (total <= 0) return false;
-        
-        QJsonArray rows = root.value("rows").toArray();
-        if (rows.isEmpty()) return false;
+    QJsonObject root = document.object();
+    if (root.isEmpty()) return false;
 
-        QDateTime startTime = QDateTime::fromString(ui->startTimeLineEdit->text(), "yyyy-MM-dd");
-        QDateTime endTime = QDateTime::fromString(ui->endTimeLineEdit->text(), "yyyy-MM-dd");
-        for (int i = 0; i < rows.size(); ++i) {
-            QJsonObject row = rows.at(i).toObject();
-            if (row.isEmpty())
-                continue;
+    int total = root.value("total").toInt();
+    if (total <= 0) return false;
+    
+    QJsonArray rows = root.value("rows").toArray();
+    if (rows.isEmpty()) return false;
 
-            QString isBusinessStr = row.value("IsBusinessStr").toString();
-            if (isBusinessStr.contains("出差"))
-                continue;
-            QDateTime signDT = date2QDateTime(row.value("SignDT").toString());
-            if (signDT < startTime || signDT > endTime)
-                continue;
-            
-            QDateTime amInTime = date2QDateTime(row.value("AMInTime").toString());
-            QDateTime amOutTime = date2QDateTime(row.value("AMOutTime").toString());
-            QDateTime pmInTime = date2QDateTime(row.value("PMInTime").toString());
-            QDateTime pmOutTime = date2QDateTime(row.value("PMOutTime").toString());
-            QDateTime lastCheckTime = date2QDateTime(row.value("LastCheckTime").toString());
+    QDateTime startTime = QDateTime::fromString(ui->startTimeLineEdit->text(), FORMAT_DATE);
+    QDateTime endTime = QDateTime::fromString(ui->endTimeLineEdit->text(), FORMAT_DATE);
+    for (int i = 0; i < rows.size(); ++i) {
+        QJsonObject row = rows.at(i).toObject();
+        if (row.isEmpty())
+            continue;
 
-            double hours = 0.0;
-            if (amInTime.isValid() && amOutTime.isValid()) {
-                QDateTime startTime = amInTime;
-                if (startTime.time() <= QTime(8, 45, 59)) { // 15分钟内不算迟到 一个月有三次
-                    startTime.setTime(QTime(8, 30, 0));
-                }
-                if (amOutTime.time() > QTime(12, 0, 0)) {
-                    amOutTime.setTime(QTime(12, 0, 0));
-                }
-                qint64 minute = startTime.secsTo(amOutTime) / 60;
-                hours += (minute / 60 + ((minute % 60 >= 30)? 0.5 : 0.0));
-                //qDebug() << "minute" << minute << (minute / 60 + ((minute % 60 >= 30)? 0.5 : 0.0));
+        QString isBusinessStr = row.value("IsBusinessStr").toString();
+        if (isBusinessStr.contains("出差"))
+            continue;
+        QDateTime signDT = date2QDateTime(row.value("SignDT").toString());
+        if (signDT < startTime || signDT > endTime)
+            continue;
+
+        QDateTime amInTime = date2QDateTime(row.value("AMInTime").toString());
+        QDateTime amOutTime = date2QDateTime(row.value("AMOutTime").toString());
+        QDateTime pmInTime = date2QDateTime(row.value("PMInTime").toString());
+        QDateTime pmOutTime = date2QDateTime(row.value("PMOutTime").toString());
+        QDateTime lastCheckTime = date2QDateTime(row.value("LastCheckTime").toString());
+
+        double hours = 0.0;
+        if (amInTime.isValid() && amOutTime.isValid()) {
+            QDateTime startTime = amInTime;
+            if (startTime.time() <= QTime(8, 45, 59)) { // 15分钟内不算迟到 一个月有三次
+                startTime.setTime(QTime(8, 30, 0));
             }
-            if (pmInTime.isValid() && pmOutTime.isValid()) {
-                QDateTime startTime = pmInTime;
-                if (startTime.time() <= QTime(13, 30, 0)) {
-                    startTime.setTime(QTime(13, 30, 0));
-                }
-                if (pmOutTime.time() > QTime(17, 50, 0)) {
-                    pmOutTime.setTime(QTime(18, 0, 0));
-                }
-                qint64 minute = startTime.secsTo(pmOutTime) / 60;
-                hours += (minute / 60 + ((minute % 60 >= 30)? 0.5 : 0.0));
-                //qDebug() << "minute" << minute << (minute / 60 + ((minute % 60 >= 30)? 0.5 : 0.0));
+            QDateTime amOutTimeTemp = amOutTime;
+            if (amOutTimeTemp.time() > QTime(12, 0, 0)) {
+                amOutTimeTemp.setTime(QTime(12, 0, 0));
             }
+            qint64 minute = startTime.secsTo(amOutTimeTemp) / 60;
+            hours += (minute / 60 + ((minute % 60 >= 30)? 0.5 : 0.0));
+            //qDebug() << "minute" << minute << (minute / 60 + ((minute % 60 >= 30)? 0.5 : 0.0));
+        }
 
-            if (lastCheckTime.isValid()) {
-                QDateTime startTime = lastCheckTime;
-                startTime.setTime(pmOutTime.time());
-                if (startTime.time() < QTime(18, 32, 0)) {
-                    startTime.setTime(QTime(18, 30, 0));
-                }
-                qint64 minute = startTime.secsTo(lastCheckTime) / 60;
-                hours += (minute / 60 + ((minute % 60 >= 30)? 0.5 : 0.0));
-                //qDebug() << "minute" << minute << (minute / 60 + ((minute % 60 >= 30)? 0.5 : 0.0));
+        QDateTime pmOutTimeTemp = pmOutTime;
+        if (pmInTime.isValid() && pmOutTimeTemp.isValid()) {
+            QDateTime startTime = pmInTime;
+            if (startTime.time() <= QTime(13, 30, 0)) {
+                startTime.setTime(QTime(13, 30, 0));
             }
+            if (pmOutTimeTemp.time() > QTime(17, 50, 0)) {
+                pmOutTimeTemp.setTime(QTime(18, 0, 0));
+            }
+            qint64 minute = startTime.secsTo(pmOutTimeTemp) / 60;
+            hours += (minute / 60 + ((minute % 60 >= 30)? 0.5 : 0.0));
+            //qDebug() << "minute" << minute << (minute / 60 + ((minute % 60 >= 30)? 0.5 : 0.0));
+        }
 
-            qDebug() << "signDT" << i << signDT.toString("yyyy-MM-dd hh:mm:ss")
-                     << "amInTime" << amInTime.toString("yyyy-MM-dd hh:mm:ss")
-                     << "amOutTime" << amOutTime.toString("yyyy-MM-dd hh:mm:ss")
-                     << "pmInTime" << pmInTime.toString("yyyy-MM-dd hh:mm:ss")
-                     << "pmOutTime" << pmOutTime.toString("yyyy-MM-dd hh:mm:ss")
-                     << "lastCheckTime" << lastCheckTime.toString("yyyy-MM-dd hh:mm:ss")
-                     << "hours" << hours;
-            if (hours > 0) {
-                if (hours > 8.0) hours = 8.0; /* 多余的小时在共享那边加 */
-                m_dayHours.insert(signDT.toString("yyyyMMdd"), hours);
+        if (lastCheckTime.isValid()) {
+            QDateTime startTime = lastCheckTime;
+            startTime.setTime(pmOutTimeTemp.time());
+            if (startTime.time() < QTime(18, 32, 0)) {
+                startTime.setTime(QTime(18, 30, 0));
             }
+            qint64 minute = startTime.secsTo(lastCheckTime) / 60;
+            hours += (minute / 60 + ((minute % 60 >= 30)? 0.5 : 0.0));
+            //qDebug() << "minute" << minute << (minute / 60 + ((minute % 60 >= 30)? 0.5 : 0.0));
+        }
+
+        qDebug() << "signDT" << i << signDT.toString(FORMAT_DATETIME)
+                 << "amInTime" << amInTime.toString(FORMAT_DATETIME)
+                 << "amOutTime" << amOutTime.toString(FORMAT_DATETIME)
+                 << "pmInTime" << pmInTime.toString(FORMAT_DATETIME)
+                 << "pmOutTime" << pmOutTime.toString(FORMAT_DATETIME)
+                 << "lastCheckTime" << lastCheckTime.toString(FORMAT_DATETIME)
+                 << "hours" << hours;
+        if (hours > 0) {
+            if (hours > 8.0) hours = 8.0; /* 多余的小时在共享那边加 */
+            m_dayHours.insert(signDT.toString("yyyyMMdd"), hours);
+
+            QString record = tr("%1; %2; %3; %4; %5").arg(
+                                amInTime.toString("hh:mm:ss"), 
+                                amOutTime.toString("hh:mm:ss"),
+                                pmInTime.toString("hh:mm:ss"),
+                                pmOutTime.toString("hh:mm:ss"),
+                                lastCheckTime.toString("hh:mm:ss"));
+            m_dayRecords.insert(signDT.toString("yyyyMMdd"), record);
         }
     }
 
