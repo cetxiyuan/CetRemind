@@ -746,16 +746,12 @@ void ContributionDialog::on_exportButton_clicked()
     for (int row = 0; row < ui->tableWidget->rowCount(); ++row) { // 内容打印
         for (int col = 0; col < columnCount; ++col) {
             QTableWidgetItem *item = ui->tableWidget->item(row, col);
-            if (!item) {
-                out << ",";
-                continue;
-            } else {
+            if (item)
                 out << item->text();
-                if (col == (columnCount-1)) {
-                    out << "\n";
-                } else {
-                    out << ",";
-                }
+            if (col == (columnCount-1)) {
+                out << "\n";
+            } else {
+                out << ",";
             }
         }
     }
