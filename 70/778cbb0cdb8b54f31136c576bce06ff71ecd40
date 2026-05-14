@@ -1,0 +1,19 @@
+CLAUDE.md
+  s_5c3a8145cf8ccb::t_fd82805636fc93 67-116
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.4",
+  "base_commit_sha": "70778cbb0cdb8b54f31136c576bce06ff71ecd40",
+  "prompts": {},
+  "sessions": {
+    "s_5c3a8145cf8ccb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bd3a344b-c481-4712-8617-48ed20399d8a",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    }
+  }
+}
