@@ -112,5 +112,7 @@ cmake --build build
 ### 6. 输出格式与编码
 - 使用 `UTF-8` 编码，文档类型为 `<!DOCTYPE html>`。
 - **单个 `.md` 文件**：直接输出完整的 HTML 代码。
-- **多个 `.md` 文件**：输出一个独立的 **Python 脚本**（依赖 `markdown` 和 `pygments` 或 `highlight.js` 的本地库），该脚本读取所有 `.md` 文件，按上述要求生成对应的 `.html` 文件，统一保存到 `html/` 目录。
-- 若 Markdown 中包含本地图片，脚本须将图片复制到 `html/assets/` 并更新引用路径（保留相对目录结构）。
+- **多个 `.md` 文件**：输出一个独立的 **Python 脚本**（依赖 `markdown` 和 `pygments` 或 `highlight.js`
+的本地库），该脚本读取所有 `.md` 文件，按上述要求生成对应的 `.html` 文件。
+- html文档统一保存到 `docs/html/` 目录下。
+- 若 Markdown 中包含本地图片，脚本须将图片复制到 `docs/html/assets/` 并更新引用路径（保留相对目录结构）。
