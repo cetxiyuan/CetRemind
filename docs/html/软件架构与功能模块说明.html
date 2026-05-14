@@ -630,34 +630,40 @@ password=encrypted_or_plain</code></pre>
             </tbody>
         </table>
 
+        </div><!-- /#doc-content -->
+
         <div class="footer">
             📄 文档转换 · 笔名 CetXiyuan
         </div>
     </div>
 
+    <div id="copy-toast">✅ 已复制全文</div>
+
     <script>
-        function copyContent() {
-            const container = document.querySelector('.container');
-            const btn = document.querySelector('.copy-btn');
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('#doc-content pre code').forEach(function(block) {
+                hljs.highlightElement(block);
+                var pre = block.parentElement;
+                var btn = document.createElement('button');
+                btn.className = 'code-copy-btn';
+                btn.textContent = '📋 复制';
+                btn.onclick = function() {
+                    navigator.clipboard.writeText(block.innerText).then(function() {
+                        btn.textContent = '✅ 已复制';
+                        setTimeout(function() { btn.textContent = '📋 复制'; }, 2000);
+                    });
+                };
+                pre.appendChild(btn);
+            });
+        });
 
-            const temp = document.createElement('div');
-            temp.innerHTML = container.innerHTML;
-
-            const tempBtn = temp.querySelector('.copy-btn');
-            const tempFooter = temp.querySelector('.footer');
-            if (tempBtn) tempBtn.remove();
-            if (tempFooter) tempFooter.remove();
-
-            const text = temp.innerText;
-
-            navigator.clipboard.writeText(text).then(() => {
-                btn.textContent = '已复制';
-                btn.classList.add('copied');
-                setTimeout(() => {
-                    btn.textContent = 'Copy';
-                    btn.classList.remove('copied');
-                }, 2000);
-            }).catch(err => {
+        function copyAll() {
+            var content = document.getElementById('doc-content');
+            navigator.clipboard.writeText(content.innerText).then(function() {
+                var toast = document.getElementById('copy-toast');
+                toast.style.display = 'block';
+                setTimeout(function() { toast.style.display = 'none'; }, 2000);
+            }).catch(function() {
                 alert('复制失败，请手动选择文本复制');
             });
         }
