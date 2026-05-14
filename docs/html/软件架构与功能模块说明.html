@@ -4,164 +4,185 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CetRemind 软件架构与功能模块说明</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/yaml.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/markdown.min.js"></script>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
-            line-height: 1.6;
-            color: #333;
-            background: #f5f5f5;
+            line-height: 1.7;
+            color: #1e2a3e;
+            background: #fafafa;
             padding: 20px;
         }
         .container {
-            max-width: 900px;
+            max-width: 1000px;
             margin: 0 auto;
-            background: #fff;
-            padding: 40px;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            background: #ffffff;
+            padding: 48px 52px;
+            border-radius: 10px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
             position: relative;
         }
-        .copy-btn {
+        .copy-all-btn {
             position: absolute;
             top: 20px;
             right: 20px;
-            padding: 8px 16px;
-            background: #4CAF50;
-            color: white;
+            padding: 7px 16px;
+            background: #3b82f6;
+            color: #fff;
             border: none;
-            border-radius: 4px;
+            border-radius: 5px;
             cursor: pointer;
-            font-size: 14px;
-            transition: background 0.3s;
+            font-size: 13px;
+            font-weight: 500;
+            transition: background 0.2s;
         }
-        .copy-btn:hover {
-            background: #45a049;
-        }
-        .copy-btn.copied {
-            background: #2196F3;
-        }
-        h1 {
-            color: #2c3e50;
+        .copy-all-btn:hover { background: #2563eb; }
+        #doc-content h1 {
+            color: #1e2a3e;
+            font-size: 1.9em;
             margin-bottom: 10px;
-            padding-bottom: 10px;
-            border-bottom: 3px solid #4CAF50;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #3b82f6;
         }
-        h2 {
-            color: #34495e;
-            margin-top: 30px;
-            margin-bottom: 15px;
+        #doc-content h2 {
+            color: #1e2a3e;
+            font-size: 1.35em;
+            margin-top: 36px;
+            margin-bottom: 14px;
             padding-bottom: 8px;
-            border-bottom: 2px solid #e0e0e0;
+            border-bottom: 2px solid #e2e8f0;
         }
-        h3 {
-            color: #555;
-            margin-top: 20px;
+        #doc-content h3 {
+            color: #3b3f46;
+            font-size: 1.1em;
+            margin-top: 24px;
             margin-bottom: 10px;
         }
-        h4 {
-            color: #666;
-            margin-top: 15px;
+        #doc-content h4 {
+            color: #4b5563;
+            font-size: 1em;
+            margin-top: 18px;
             margin-bottom: 8px;
         }
-        blockquote {
-            border-left: 4px solid #4CAF50;
-            padding-left: 15px;
-            margin: 15px 0;
-            color: #666;
-            background: #f9f9f9;
-            padding: 10px 15px;
-            border-radius: 4px;
+        #doc-content p { margin: 10px 0; color: #3b3f46; }
+        #doc-content ul, #doc-content ol { padding-left: 24px; margin: 10px 0; }
+        #doc-content li { margin: 5px 0; color: #3b3f46; }
+        #doc-content blockquote {
+            border-left: 4px solid #3b82f6;
+            padding: 10px 16px;
+            margin: 16px 0;
+            color: #4b5563;
+            background: #f0f6ff;
+            border-radius: 0 5px 5px 0;
         }
-        table {
+        #doc-content table {
             width: 100%;
             border-collapse: collapse;
             margin: 20px 0;
             background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            overflow: hidden;
         }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 12px;
+        #doc-content th, #doc-content td {
+            border: 1px solid #e2e8f0;
+            padding: 11px 14px;
             text-align: left;
         }
-        th {
-            background: #f8f9fa;
-            color: #333;
+        #doc-content th {
+            background: #f6f8fa;
+            color: #1e2a3e;
             font-weight: 600;
         }
-        tr:nth-child(even) {
-            background: #fafafa;
-        }
-        code {
-            background: #f4f4f4;
-            padding: 2px 6px;
-            border-radius: 3px;
-            font-family: "Consolas", "Monaco", monospace;
-            color: #e83e8c;
-            font-size: 0.9em;
-        }
-        pre {
-            background: #f8f8f8;
-            padding: 15px;
-            border-radius: 5px;
-            overflow-x: auto;
-            border: 1px solid #e0e0e0;
-            margin: 15px 0;
-        }
-        pre code {
-            background: none;
-            padding: 0;
-            color: #333;
-        }
-        hr {
+        #doc-content tr:nth-child(even) td { background: #fafbfc; }
+        #doc-content hr {
             border: none;
-            border-top: 1px solid #e0e0e0;
+            border-top: 1px solid #e2e8f0;
             margin: 30px 0;
         }
-        ul, ol {
-            margin: 10px 0 10px 30px;
+        /* 行内代码强制覆盖 hljs 主题 */
+        #doc-content code:not(pre code) {
+            background: #f0f4f8 !important;
+            color: #c7254e !important;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: "Consolas", "Monaco", "Courier New", monospace;
+            font-size: 0.88em;
         }
-        li {
-            margin: 5px 0;
+        #doc-content pre {
+            position: relative;
+            margin: 16px 0;
+            border-radius: 7px;
+            overflow: hidden;
         }
-        p {
-            margin: 10px 0;
+        /* 代码块默认浅色文字（hljs 无法识别语言时保底） */
+        #doc-content pre code {
+            color: #abb2bf;
+            font-size: 0.9em;
+            display: block;
+            overflow-x: auto;
+            padding: 18px 20px !important;
+        }
+        .code-copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 3px 10px;
+            background: rgba(255,255,255,0.12);
+            color: #ccc;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.2s, color 0.2s;
+            z-index: 1;
+        }
+        .code-copy-btn:hover { background: rgba(255,255,255,0.22); color: #fff; }
+        #copy-toast {
+            display: none;
+            position: fixed;
+            bottom: 36px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #22c55e;
+            color: #fff;
+            padding: 10px 24px;
+            border-radius: 24px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+            z-index: 9999;
         }
         .footer {
             text-align: center;
-            margin-top: 40px;
+            margin-top: 48px;
             padding-top: 20px;
-            border-top: 1px solid #e0e0e0;
-            color: #666;
-            font-size: 14px;
+            border-top: 1px solid #e2e8f0;
+            color: #94a3b8;
+            font-size: 13px;
         }
         @media (max-width: 768px) {
-            .container {
-                padding: 20px;
-            }
-            .copy-btn {
-                position: static;
-                display: block;
-                width: 100%;
-                margin-bottom: 20px;
-            }
-            table {
-                font-size: 14px;
-            }
-            th, td {
-                padding: 8px;
-            }
+            .container { padding: 20px 16px; }
+            .copy-all-btn { position: static; display: block; width: 100%; margin-bottom: 20px; }
+            #doc-content table { font-size: 13px; }
+            #doc-content th, #doc-content td { padding: 8px 10px; }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <button class="copy-btn" onclick="copyContent()">Copy</button>
+        <button class="copy-all-btn" onclick="copyAll()">Copy</button>
 
+        <div id="doc-content">
         <h1>CetRemind 软件架构与功能模块说明</h1>
         <blockquote>版本：V1.3.3 | 技术栈：Qt5.15.2 + C++11 + MinGW 32bit | 平台：Windows</blockquote>
 

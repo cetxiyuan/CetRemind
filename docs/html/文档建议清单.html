@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>项目必备 MD 文档建议清单</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/yaml.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/markdown.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            line-height: 1.7;
+            color: #1e2a3e;
+            background: #fafafa;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 48px 52px;
+            border-radius: 10px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            position: relative;
+        }
+        /* 全文复制按钮 */
+        .copy-all-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 7px 16px;
+            background: #3b82f6;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+        .copy-all-btn:hover { background: #2563eb; }
+
+        /* 主内容区 */
+        #doc-content h1 {
+            color: #1e2a3e;
+            font-size: 1.9em;
+            margin-bottom: 10px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #3b82f6;
+        }
+        #doc-content h2 {
+            color: #1e2a3e;
+            font-size: 1.35em;
+            margin-top: 36px;
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        #doc-content h3 {
+            color: #3b3f46;
+            font-size: 1.1em;
+            margin-top: 24px;
+            margin-bottom: 10px;
+        }
+        #doc-content p {
+            margin: 10px 0;
+            color: #3b3f46;
+        }
+        #doc-content ul, #doc-content ol {
+            padding-left: 24px;
+            margin: 10px 0;
+        }
+        #doc-content li {
+            margin: 5px 0;
+            color: #3b3f46;
+        }
+        #doc-content blockquote {
+            border-left: 4px solid #3b82f6;
+            padding: 10px 16px;
+            margin: 16px 0;
+            color: #4b5563;
+            background: #f0f6ff;
+            border-radius: 0 5px 5px 0;
+        }
+        #doc-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        #doc-content th, #doc-content td {
+            border: 1px solid #e2e8f0;
+            padding: 11px 14px;
+            text-align: left;
+        }
+        #doc-content th {
+            background: #f6f8fa;
+            color: #1e2a3e;
+            font-weight: 600;
+        }
+        #doc-content tr:nth-child(even) td {
+            background: #fafbfc;
+        }
+        #doc-content hr {
+            border: none;
+            border-top: 1px solid #e2e8f0;
+            margin: 30px 0;
+        }
+
+        /* 行内代码：强制覆盖 hljs 主题 */
+        #doc-content code:not(pre code) {
+            background: #f0f4f8 !important;
+            color: #c7254e !important;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: "Consolas", "Monaco", "Courier New", monospace;
+            font-size: 0.88em;
+        }
+
+        /* 代码块容器 */
+        #doc-content pre {
+            position: relative;
+            margin: 16px 0;
+            border-radius: 7px;
+            overflow: hidden;
+        }
+        /* 代码块默认文字色（hljs 无法识别语言时保底） */
+        #doc-content pre code {
+            color: #abb2bf;
+            font-size: 0.9em;
+            display: block;
+            overflow-x: auto;
+            padding: 18px 20px !important;
+        }
+
+        /* 代码块复制按钮 */
+        .code-copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 3px 10px;
+            background: rgba(255,255,255,0.12);
+            color: #ccc;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.2s, color 0.2s;
+            z-index: 1;
+        }
+        .code-copy-btn:hover {
+            background: rgba(255,255,255,0.22);
+            color: #fff;
+        }
+
+        /* 复制成功浮层 */
+        #copy-toast {
+            display: none;
+            position: fixed;
+            bottom: 36px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #22c55e;
+            color: #fff;
+            padding: 10px 24px;
+            border-radius: 24px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+            z-index: 9999;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 48px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 20px 16px; }
+            .copy-all-btn {
+                position: static;
+                display: block;
+                width: 100%;
+                margin-bottom: 20px;
+            }
+            #doc-content table { font-size: 13px; }
+            #doc-content th, #doc-content td { padding: 8px 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="copy-all-btn" onclick="copyAll()">Copy</button>
+
+        <div id="doc-content">
+            <h1>项目必备 MD 文档建议清单</h1>
+            <blockquote>针对 CetRemind 仓库，作为资深开发者的文档补全建议。</blockquote>
+
+            <hr>
+
+            <h2>当前已有文档</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>文档</th>
+                        <th>状态</th>
+                        <th>说明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>README.md</code></td>
+                        <td>⚠️ 内容为空</td>
+                        <td>仅有标题，需补充</td>
+                    </tr>
+                    <tr>
+                        <td><code>CLAUDE.md</code></td>
+                        <td>✅ 已完善</td>
+                        <td>AI 协作指引</td>
+                    </tr>
+                    <tr>
+                        <td><code>软件架构与功能模块说明.md</code></td>
+                        <td>✅ 新建</td>
+                        <td>本次生成</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <hr>
+
+            <h2>建议补充的文档</h2>
+
+            <h3>1. <code>README.md</code> — 项目主页（优先级：极高）</h3>
+            <p><strong>现状：</strong> 文件存在但内容为空，只有 <code># CetRemind</code> 标题。</p>
+            <p><strong>应包含：</strong></p>
+            <ul>
+                <li>项目一句话介绍 + 截图/GIF 演示</li>
+                <li>系统要求（Windows 版本、VC运行库）</li>
+                <li>安装方式（下载安装包 / 从源码构建）</li>
+                <li>快速上手（添加第一条提醒的步骤）</li>
+                <li>功能列表</li>
+                <li>版本历史入口（链接到 CHANGELOG）</li>
+            </ul>
+
+            <hr>
+
+            <h3>2. <code>CHANGELOG.md</code> — 版本变更记录（优先级：高）</h3>
+            <p><strong>原因：</strong> 仓库已有多个发布版本（V1.2.1 → V1.3.3），git commit 中有中文变更描述，整理为 CHANGELOG 可显著提升可维护性。</p>
+            <p><strong>格式建议（遵循 Keep a Changelog）：</strong></p>
+            <pre><code class="language-markdown">## [1.3.3] - 2025-03-06
+### 新增
+- 支持打卡记录的输出
+### 修复
+- 修复导出未按需换行符的问题
+
+## [1.2.1] - ...</code></pre>
+
+            <hr>
+
+            <h3>3. <code>用户使用手册.md</code> — 终端用户文档（优先级：高）</h3>
+            <p><strong>原因：</strong> 该软件面向普通用户，安装包已发布到 <code>CetRemind-Setup/Output/</code>，用户需要知道如何使用各功能。</p>
+            <p><strong>应包含：</strong></p>
+            <ul>
+                <li>安装与卸载步骤</li>
+                <li>界面功能说明（配图）</li>
+                <li>三种提醒类型的使用场景举例</li>
+                <li>系统命令格式说明（<code>命令(显示文字</code> 的特殊格式容易出错）</li>
+                <li>贡献统计功能的配置方法</li>
+                <li>常见问题 FAQ</li>
+            </ul>
+
+            <hr>
+
+            <h3>4. <code>开发环境搭建指南.md</code> — 开发者入门（优先级：中）</h3>
+            <p><strong>原因：</strong> Qt 环境配置步骤繁琐，新成员上手成本高，文档化可节省大量时间。</p>
+            <p><strong>应包含：</strong></p>
+            <ul>
+                <li>Qt 5.15.2 MinGW 32bit 下载与安装步骤</li>
+                <li>Qt Creator 配置（工具链、构建套件）</li>
+                <li><code>CetProductWizard.dll</code> 的获取方式说明</li>
+                <li>首次编译运行步骤</li>
+                <li>打包发布流程（Inno Setup 安装与使用）</li>
+                <li>常见编译错误及解决方法</li>
+            </ul>
+
+            <hr>
+
+            <h3>5. <code>CONTRIBUTING.md</code> — 贡献指南（优先级：中）</h3>
+            <p><strong>原因：</strong> 若项目接受外部贡献，需明确规范。即使团队内部使用，也有助于统一开发习惯。</p>
+            <p><strong>应包含：</strong></p>
+            <ul>
+                <li>分支命名规范（如 <code>feature/xxx</code>、<code>fix/xxx</code>）</li>
+                <li>Commit 消息格式（当前仓库已使用中文前缀如 <code>Added:</code>、<code>Fixed:</code>，应正式规范化）</li>
+                <li>版本号更新规则（<code>version.h</code> 的修改时机）</li>
+                <li>发布流程（构建 Release → 更新 .iss → 生成安装包 → 打 Tag）</li>
+                <li>代码风格约定</li>
+            </ul>
+
+            <hr>
+
+            <h3>6. <code>接口与扩展说明.md</code> — 技术扩展文档（优先级：低）</h3>
+            <p><strong>原因：</strong> <code>ContributionDialog</code> 涉及内部 HTTP 接口，<code>CetProductWizard.dll</code> 功能不透明，记录这些有助于后续维护。</p>
+            <p><strong>应包含：</strong></p>
+            <ul>
+                <li>HTTP 接口端点说明（登录/打卡/加班接口的 URL 结构、请求格式、响应格式）</li>
+                <li><code>CetProductWizard.dll</code> 的功能说明与调用方式</li>
+                <li>如何新增提醒触发类型（<code>RemindItem::Type</code> 扩展步骤）</li>
+                <li>如何新增提醒维度（<code>RemindItem::Kind</code> 扩展步骤）</li>
+            </ul>
+
+            <hr>
+
+            <h2>优先级汇总</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>优先级</th>
+                        <th>文档</th>
+                        <th>理由</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>🔴 极高</td>
+                        <td><code>README.md</code>（补全）</td>
+                        <td>仓库门面，当前为空</td>
+                    </tr>
+                    <tr>
+                        <td>🔴 高</td>
+                        <td><code>CHANGELOG.md</code></td>
+                        <td>已有多版本发布，变更历史需整理</td>
+                    </tr>
+                    <tr>
+                        <td>🟡 高</td>
+                        <td><code>用户使用手册.md</code></td>
+                        <td>面向终端用户，安装包已对外发布</td>
+                    </tr>
+                    <tr>
+                        <td>🟡 中</td>
+                        <td><code>开发环境搭建指南.md</code></td>
+                        <td>Qt 环境配置复杂，新人上手必需</td>
+                    </tr>
+                    <tr>
+                        <td>🟢 中</td>
+                        <td><code>CONTRIBUTING.md</code></td>
+                        <td>规范团队/外部协作流程</td>
+                    </tr>
+                    <tr>
+                        <td>🔵 低</td>
+                        <td><code>接口与扩展说明.md</code></td>
+                        <td>涉及内部接口，维护期有价值</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="footer">
+            📄 文档转换 · 笔名 CetXiyuan
+        </div>
+    </div>
+
+    <div id="copy-toast">✅ 已复制全文</div>
+
+    <script>
+        // 初始化 highlight.js
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('#doc-content pre code').forEach(function(block) {
+                hljs.highlightElement(block);
+                // 添加代码块复制按钮
+                var pre = block.parentElement;
+                var btn = document.createElement('button');
+                btn.className = 'code-copy-btn';
+                btn.textContent = '📋 复制';
+                btn.onclick = function() {
+                    navigator.clipboard.writeText(block.innerText).then(function() {
+                        btn.textContent = '✅ 已复制';
+                        setTimeout(function() { btn.textContent = '📋 复制'; }, 2000);
+                    });
+                };
+                pre.appendChild(btn);
+            });
+        });
+
+        // 全文复制
+        function copyAll() {
+            var content = document.getElementById('doc-content');
+            navigator.clipboard.writeText(content.innerText).then(function() {
+                var toast = document.getElementById('copy-toast');
+                toast.style.display = 'block';
+                setTimeout(function() { toast.style.display = 'none'; }, 2000);
+            }).catch(function() {
+                alert('复制失败，请手动选择文本复制');
+            });
+        }
+    </script>
+</body>
+</html>
