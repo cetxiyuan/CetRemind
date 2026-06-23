@@ -1,4 +1,4 @@
-# CetRemind 软件架构与功能模块说明
+# CetRemind 架构设计
 
 > 版本：V1.3.3 | 技术栈：Qt5.15.2 + C++11 + MinGW 32bit | 平台：Windows
 
@@ -13,7 +13,7 @@ CetRemind 是一款运行于 Windows 系统托盘的桌面定时提醒工具，�
 | 特性 | 说明 |
 |------|------|
 | 系统托盘驻留 | 关闭主窗口后应用继续在后台运行，托盘单击可恢复窗口 |
-| 三种提醒维度 | 每天固定时刻 / 每周某天固定时刻 / 指定日期时刻 |
+| 三种提醒类型 | 每天固定时刻 / 每周某天固定时刻 / 指定日期时刻 |
 | 三种触发动作 | 打开 URL、弹出提醒框（支持延迟5分钟）、执行系统命令（30秒倒计时确认）|
 | 数据本地持久化 | 所有提醒规则存储于 `Settings.ini`，重启自动恢复 |
 | 单实例保护 | 利用共享内存防止重复启动 |
@@ -58,7 +58,7 @@ CetRemind 是一款运行于 Windows 系统托盘的桌面定时提醒工具，�
 
 ---
 
-## 三、功能模块说明
+## 三、模块划分与职责
 
 ### 3.1 入口模块 — `main.cpp`
 
@@ -87,8 +87,8 @@ CetRemind 是一款运行于 Windows 系统托盘的桌面定时提醒工具，�
 | `m_settings` | `QSettings*` | 读写同目录 `Settings.ini` |
 | `m_remindDlg` | `RemindDialog*` | 复用的新增/查看对话框 |
 | `m_contributionDlg` | `ContributionDialog*` | 打卡统计对话框 |
-| `m_kind` | `RemindItem::Kind` | 当前选中的提醒维度 |
-| `m_seconds` | `int` | 系统命令倒计时秒数 |
+| `m_kind` | `RemindItem::Kind` | 当前选中的提醒类型(每天/星期/日期) |
+| `m_seconds` | `int` | 系统命令倒计时剩余秒数(用于倒计时显示) |
 
 #### 核心流程
 
@@ -254,6 +254,7 @@ CetRemind/
 │   ├── CetRemind.iss           # Inno Setup 打包脚本
 │   └── Output/                 # 生成的安装包（不纳入 git）
 ├── CetRemind-Patch/            # 补丁包目录
+├── docs/                       # 文档目录
 ├── CLAUDE.md                   # AI 协作指引
 └── README.md                   # 项目简介
 ```
@@ -298,17 +299,59 @@ main.cpp
         └── ContributionDialog  (独立，仅依赖 Qt Network)
 ```
 
-`CetProductWizard.dll` 由 CMakeLists.txt 的 `-lCetProductWizard` 链接，具体功能为产品向导相关能力（内部库，未开源）。
+**外部库依赖：**
+
+- **Qt5 Core**: QObject, QString, QDate, QTime, QSettings, QTimer, QProcess
+- **Qt5 Widgets**: QMainWindow, QDialog, QListWidget, QListWidgetItem, QMessageBox, QSystemTrayIcon, QMenu
+- **Qt5 Network**: QNetworkAccessManager, QNetworkReply, QNetworkRequest
+- **CetProductWizard.dll**: 由 CMakeLists.txt 的 `-lCetProductWizard` 链接（内部库，未开源）
 
 ---
 
-## 七、运行时文件
+## 七、设计决策与取舍
 
-| 文件/目录 | 说明 |
-|-----------|------|
-| `CetRemind.exe` | 主程序 |
-| `CetProductWizard.dll` | 自定义依赖库（必须同目录）|
-| `Qt5Core/Gui/Widgets/Network.dll` | Qt 运行时 |
-| `Settings.ini` | 运行时自动生成，存储提醒规则 |
-| `Log/<日期>/CetRemind-AppRun.log` | 运行日志（Debug 构建启用）|
-| `platforms/qwindows.dll` | Qt Windows 平台插件（必须存在）|
+### 决策1: 使用 QSettings INI 格式存储配置,而非 SQLite 数据库
+
+**理由:**
+- 提醒数据量小(通常 <100 条),INI 格式读写性能足够
+- 配置文件可直接文本编辑,用户可手动修复损坏数据
+- 避免引入 SQLite 依赖,减小安装包体积
+
+**权衡:** 数据量达到数千条时性能会下降,但对定时提醒场景不现实。
+
+### 决策2: 提醒时间精确到秒,且与添加时的当前秒对齐
+
+**实现:**
+```cpp
+time.setHMS(time.hour(), time.minute(), QTime::currentTime().second(), 0);
+```
+
+**理由:**
+- 避免整分钟触发时多个提醒同时弹出
+- 提供秒级精度,支持未来扩展
+- 确保添加后至少 1 分钟内不会立即触发
+
+### 决策3: 单实例检测使用 QSharedMemory
+
+**理由:**
+- Qt 原生跨平台方案
+- 进程退出时自动释放,无需手动清理
+- 避免文件锁残留问题
+
+---
+
+## 八、扩展点
+
+1. **增加新的提醒类型(Type)**: 如 TYPE_EMAIL 发送邮件
+2. **支持农历日期提醒**: 添加 KIND_LUNAR 枚举
+3. **支持提醒音效**: 引入 Qt5 Multimedia 模块
+4. **云同步配置文件**: 使用 QNetworkAccessManager 上传/下载
+5. **多语言国际化**: 使用 Qt Linguist 工具
+
+---
+
+**文档生成日期**: 2026-06-23
+**文档版本**: 1.0
+**适用项目版本**: CetRemind V1.3.3
+
+📄 文档转换 · 笔名 CetXiyuan

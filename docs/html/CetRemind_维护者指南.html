@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CetRemind_维护者指南</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/ini.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            line-height: 1.8;
+            color: #1e2a3e;
+            background: #fafafa;
+        }
+        #doc-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: #ffffff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        h1 { font-size: 2.5em; margin: 30px 0 20px; color: #1e2a3e; border-bottom: 3px solid #3b82f6; padding-bottom: 10px; }
+        h2 { font-size: 2em; margin: 25px 0 15px; color: #1e2a3e; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+        h3 { font-size: 1.5em; margin: 20px 0 10px; color: #3b3f46; }
+        h4 { font-size: 1.2em; margin: 15px 0 8px; color: #3b3f46; }
+        h5 { font-size: 1em; margin: 12px 0 6px; color: #3b3f46; font-weight: 600; }
+        p { margin: 10px 0; }
+        blockquote { background: #f6f8fa; border-left: 4px solid #3b82f6; padding: 10px 15px; margin: 15px 0; color: #64748b; }
+        code:not(pre code) { background: #f0f4f8 !important; color: #c7254e !important; padding: 2px 6px; border-radius: 3px; font-family: Consolas, monospace; font-size: 0.9em; }
+        pre { background: #282c34; border-radius: 6px; padding: 15px; overflow-x: auto; margin: 15px 0; position: relative; }
+        pre code { color: #abb2bf; font-family: Consolas, monospace; font-size: 0.9em; line-height: 1.5; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 0.95em; }
+        table th { background: #f6f8fa; font-weight: 600; }
+        table td, table th { border: 1px solid #e2e8f0; padding: 10px; text-align: left; }
+        table tr:nth-child(even) { background: #f9fafb; }
+        li { margin: 5px 0 5px 30px; }
+        hr { border: none; border-top: 1px solid #e2e8f0; margin: 20px 0; }
+        .copy-btn { position: fixed; top: 20px; right: 20px; background: #3b82f6; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; z-index: 1000; }
+        .copy-btn:hover { background: #2563eb; }
+        .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #10b981; color: white; padding: 12px 24px; border-radius: 6px; display: none; z-index: 1001; }
+        footer { text-align: center; margin-top: 40px; padding: 20px 0; color: #64748b; border-top: 1px solid #e2e8f0; }
+    </style>
+</head>
+<body>
+    <button class="copy-btn" onclick="copyAll()">📋 Copy</button>
+    <div id="doc-content">
+        <h1>CetRemind 维护者指南</h1>
+<br>
+<blockquote>版本：V1.3.3 | 技术栈：Qt5.15.2 + C++11 | 平台：Windows</blockquote>
+<br>
+<hr>
+<br>
+<h2>一、代码风格规范</h2>
+<br>
+<h3>1.1 命名规则</h3>
+<br>
+<table>
+<tr>
+<th>类型</th>
+<th>风格</th>
+<th>示例</th>
+</tr>
+<tr>
+<td>**类名**</td>
+<td>大驼峰(PascalCase)</td>
+<td>`MainWindow`, `RemindItem`</td>
+</tr>
+<tr>
+<td>**成员变量**</td>
+<td>小驼峰 + `m_` 前缀</td>
+<td>`m_eventTimer`, `m_settings`</td>
+</tr>
+<tr>
+<td>**局部变量**</td>
+<td>小驼峰(camelCase)</td>
+<td>`trigger`, `dateTime`</td>
+</tr>
+<tr>
+<td>**函数/方法**</td>
+<td>小驼峰(camelCase)</td>
+<td>`doEventTimeout()`, `appendToRemindList()`</td>
+</tr>
+<tr>
+<td>**槽函数**</td>
+<td>`on_&lt;控件名&gt;_&lt;信号名&gt;`</td>
+<td>`on_addButton_clicked()`</td>
+</tr>
+<tr>
+<td>**宏定义**</td>
+<td>全大写 + 下划线</td>
+<td>`ENABLE_DEBUG_TOFILE`</td>
+</tr>
+</table>
+<br>
+<h3>1.2 缩进与格式</h3>
+<br>
+<h4>缩进</h4>
+<li>**风格**: 4 个空格(不使用 Tab)</li>
+<li>**示例**:</li>
+<pre><code class="language-cpp">
+void MainWindow::doEventTimeout()
+{
+    for (int i = 0; i &lt; count; ++i) {
+        if (condition) {
+            doSomething();
+        }
+    }
+}
+</code></pre>
+<br>
+<h4>大括号</h4>
+<li>**风格**: K&R 风格(函数、类定义单独一行,控制语句同行)</li>
+<br>
+<h3>1.3 注释风格</h3>
+<br>
+<pre><code class="language-cpp">
+// 单行注释
+int count = 0;  // 行尾注释
+
+/*
+ * 多行注释
+ * 第二行
+ */
+</code></pre>
+<br>
+<hr>
+<br>
+<h2>二、版本控制工作流</h2>
+<br>
+<h3>2.1 分支策略</h3>
+<br>
+<table>
+<tr>
+<th>分支</th>
+<th>说明</th>
+</tr>
+<tr>
+<td>**master**</td>
+<td>主分支,保持稳定,只接受来自 develop 的合并</td>
+</tr>
+<tr>
+<td>**develop**</td>
+<td>开发分支,日常开发在此进行</td>
+</tr>
+<tr>
+<td>**feature/&lt;功能名&gt;**</td>
+<td>功能分支,从 develop 创建,完成后合并回 develop</td>
+</tr>
+<tr>
+<td>**bugfix/&lt;问题描述&gt;**</td>
+<td>修复分支,从 develop 创建,修复后合并回 develop</td>
+</tr>
+</table>
+<br>
+<h3>2.2 Commit 消息格式</h3>
+<br>
+<h4>格式规范</h4>
+<pre><code class="language-plaintext">
+&lt;类型&gt;: &lt;简短描述&gt;
+
+&lt;详细描述(可选)&gt;
+
+&lt;关联问题(可选)&gt;
+</code></pre>
+<br>
+<h4>类型标识</h4>
+<br>
+<table>
+<tr>
+<th>类型</th>
+<th>说明</th>
+<th>示例</th>
+</tr>
+<tr>
+<td>feat</td>
+<td>新功能</td>
+<td>`feat: 添加农历日期提醒功能`</td>
+</tr>
+<tr>
+<td>fix</td>
+<td>Bug 修复</td>
+<td>`fix: 修复定时器内存泄漏问题`</td>
+</tr>
+<tr>
+<td>docs</td>
+<td>文档更新</td>
+<td>`docs: 更新 API 参考文档`</td>
+</tr>
+<tr>
+<td>style</td>
+<td>代码格式调整</td>
+<td>`style: 统一缩进为 4 个空格`</td>
+</tr>
+<tr>
+<td>refactor</td>
+<td>代码重构</td>
+<td>`refactor: 重构提醒列表管理逻辑`</td>
+</tr>
+<tr>
+<td>test</td>
+<td>测试相关</td>
+<td>`test: 添加 RemindItem 单元测试`</td>
+</tr>
+<tr>
+<td>chore</td>
+<td>构建/工具变更</td>
+<td>`chore: 升级 Qt 版本到 5.15.3`</td>
+</tr>
+</table>
+<br>
+<h3>2.3 常用 Git 命令</h3>
+<br>
+<h4>创建功能分支</h4>
+<pre><code class="language-bash">
+git checkout develop
+git pull origin develop
+git checkout -b feature/lunar-reminder
+</code></pre>
+<br>
+<h4>提交代码</h4>
+<pre><code class="language-bash">
+git status
+git add CetRemind/mainwindow.cpp CetRemind/mainwindow.h
+git commit -m &quot;feat: 添加农历日期提醒功能&quot;
+git push origin feature/lunar-reminder
+</code></pre>
+<br>
+<h4>合并分支</h4>
+<pre><code class="language-bash">
+git checkout develop
+git merge --no-ff feature/lunar-reminder
+git push origin develop
+git branch -d feature/lunar-reminder
+</code></pre>
+<br>
+<hr>
+<br>
+<h2>三、测试方法</h2>
+<br>
+<h3>3.1 功能测试清单</h3>
+<br>
+<h4>提醒功能</h4>
+<li>[ ] 添加每天提醒: 设置时间为 1 分钟后,验证是否触发</li>
+<li>[ ] 添加星期提醒: 设置为当前星期 + 1 分钟后,验证是否触发</li>
+<li>[ ] 添加日期提醒: 设置为今天 + 1 分钟后,验证是否触发</li>
+<li>[ ] URL 类型: 验证是否打开浏览器</li>
+<li>[ ] 提醒框类型: 验证"5分钟后提醒"是否生效</li>
+<li>[ ] 系统命令类型: 验证倒计时和命令执行</li>
+<br>
+<h4>编辑/删除</h4>
+<li>[ ] 双击列表项查看详情</li>
+<li>[ ] 右键删除提醒</li>
+<li>[ ] 删除后 ID 重新编号</li>
+<br>
+<h4>配置持久化</h4>
+<li>[ ] 添加提醒后重启,验证是否恢复</li>
+<li>[ ] 删除提醒后重启,验证是否删除成功</li>
+<br>
+<h4>系统托盘</h4>
+<li>[ ] 最小化窗口,验证托盘图标</li>
+<li>[ ] 单击托盘图标,验证窗口恢复</li>
+<li>[ ] 右键托盘图标 → 退出</li>
+<br>
+<h4>贡献统计</h4>
+<li>[ ] 登录成功</li>
+<li>[ ] 数据正确显示</li>
+<li>[ ] 导出 CSV 文件</li>
+<br>
+<hr>
+<br>
+<h2>四、调试技巧</h2>
+<br>
+<h3>4.1 使用 qDebug() 输出</h3>
+<br>
+<h4>基本用法</h4>
+<pre><code class="language-cpp">
+qDebug() &lt;&lt; &quot;变量值:&quot; &lt;&lt; value;
+qDebug() &lt;&lt; &quot;日期:&quot; &lt;&lt; date &lt;&lt; &quot;时间:&quot; &lt;&lt; time;
+</code></pre>
+<br>
+<h4>条件输出</h4>
+<pre><code class="language-cpp">
+#ifdef QT_DEBUG
+    qDebug() &lt;&lt; &quot;仅在 Debug 模式输出&quot;;
+#endif
+</code></pre>
+<br>
+<h3>4.2 日志输出位置</h3>
+<br>
+<h4>启用文件日志</h4>
+<li>设置 <code>ENABLE_DEBUG_TOFILE = 1</code>(mainwindow.cpp:22)</li>
+<li>日志路径: <code><exeDir>/Log/<yyyy-MM-dd>/CetRemind-AppRun.log</code></li>
+<br>
+<h4>查看日志</h4>
+<pre><code class="language-bash">
+# Windows
+notepad Log\2026-06-23\CetRemind-AppRun.log
+
+# 过滤关键信息
+findstr &quot;trigger&quot; Log\2026-06-23\CetRemind-AppRun.log
+</code></pre>
+<br>
+<h3>4.3 Qt Creator 调试器</h3>
+<br>
+<h4>设置断点</h4>
+<pre><code class="language-plaintext">
+在代码行号左侧单击,或按 F9
+</code></pre>
+<br>
+<h4>启动调试</h4>
+<pre><code class="language-plaintext">
+快捷键: F5
+或菜单: 调试 → 开始调试
+</code></pre>
+<br>
+<hr>
+<br>
+<h2>五、发布流程</h2>
+<br>
+<h3>5.1 更新版本号</h3>
+<br>
+<p><strong>version.h</strong>:</p>
+<pre><code class="language-cpp">
+#define VER_MAJOR               1
+#define VER_MINOR               3
+#define VER_MICRO               4   // 小版本号 +1
+
+#define IS_RELEASE_VERSION      1   // 正式版
+#define RELEASE_DATE            &quot;(CXYQK5152.CRMD134.G623)&quot;  // 更新日期
+</code></pre>
+<br>
+<h3>5.2 更新 CHANGELOG</h3>
+<br>
+<p><strong>CHANGELOG.md</strong>:</p>
+<pre><code class="language-markdown">
+## [V1.3.4] - 2026-06-23
+
+### 新增
+- 添加农历日期提醒功能
+
+### 修复
+- 修复定时器内存泄漏问题
+
+### 优化
+- 优化配置文件读写性能
+</code></pre>
+<br>
+<h3>5.3 构建 Release 版本</h3>
+<br>
+<pre><code class="language-bash">
+mingw32-make distclean
+qmake CONFIG+=release
+mingw32-make
+
+# 创建发布目录
+mkdir CetRemind-Release
+cd CetRemind-Release
+copy ..\CetRemind\release\CetRemind.exe .
+copy ..\CetRemind\libs\CetProductWizard.dll .
+windeployqt --release --no-translations CetRemind.exe
+</code></pre>
+<br>
+<h3>5.4 测试发布版本</h3>
+<br>
+<li>[ ] 在干净的虚拟机上安装测试</li>
+<li>[ ] 验证所有核心功能</li>
+<li>[ ] 检查内存占用</li>
+<li>[ ] 长时间运行测试(24 小时)</li>
+<br>
+<h3>5.5 打包安装包</h3>
+<br>
+<pre><code class="language-bash">
+&quot;C:\Program Files (x86)\Inno Setup 6\ISCC.exe&quot; CetRemind-Setup\CetRemind.iss
+</code></pre>
+<br>
+<h3>5.6 提交代码并打标签</h3>
+<br>
+<pre><code class="language-bash">
+git add CetRemind/version.h CHANGELOG.md
+git commit -m &quot;chore: 发布 V1.3.4 版本&quot;
+git push origin develop
+
+git checkout master
+git merge --no-ff develop
+git push origin master
+
+git tag -a V1.3.4 -m &quot;Release V1.3.4&quot;
+git push origin V1.3.4
+</code></pre>
+<br>
+<h3>5.7 发布到分发平台</h3>
+<br>
+<h4>GitHub Releases</h4>
+<pre><code class="language-plaintext">
+1. 访问 https://github.com/&lt;用户名&gt;/CetRemind/releases
+2. 点击 &quot;Draft a new release&quot;
+3. 选择标签: V1.3.4
+4. 上传安装包
+5. 点击 &quot;Publish release&quot;
+</code></pre>
+<br>
+<hr>
+<br>
+<h2>六、常见修改场景</h2>
+<br>
+<h3>场景1: 增加新的提醒类型(按月提醒)</h3>
+<br>
+<p><strong>1. reminditem.h</strong>:</p>
+<pre><code class="language-cpp">
+enum Kind {
+    KIND_EVERY_DAY = 0,
+    KIND_WEEK,
+    KIND_DATE,
+    KIND_MONTH  // 新增
+};
+</code></pre>
+<br>
+<p><strong>2. reminditem.cpp</strong>:</p>
+<pre><code class="language-cpp">
+// 添加新构造函数
+RemindItem::RemindItem(QListWidget *view, Kind kind, Type type,
+        const QString &amp;name, const QString &amp;remind, int dayOfMonth,
+        const QTime &amp;time) : QListWidgetItem(view)
+{
+    m_kind = kind;
+    m_type = type;
+    m_name = name;
+    m_remind = remind;
+    m_time = m_tmpTime = time;
+    m_dayOfMonth = dayOfMonth;  // 新增成员变量
+}
+</code></pre>
+<br>
+<p><strong>3. mainwindow.cpp</strong>:</p>
+<pre><code class="language-cpp">
+case RemindItem::KIND_MONTH: {
+    trigger = (ctime.hour() == ttime.hour()
+               &amp;&amp; ctime.minute() == ttime.minute()
+               &amp;&amp; ctime.second() == ttime.second()
+               &amp;&amp; cdate.day() == ritem-&gt;dayOfMonth());
+    break;
+}
+</code></pre>
+<br>
+<p><strong>4. mainwindow.ui</strong>: 添加 RadioButton 和 SpinBox</p>
+<br>
+<hr>
+<br>
+<h3>场景2: 增加新的动作类型(发送邮件)</h3>
+<br>
+<p><strong>1. reminditem.h</strong>:</p>
+<pre><code class="language-cpp">
+enum Type {
+    TYPE_URLPATH = 0,
+    TYPE_REMINDBOX,
+    TYPE_SYSTEMCMD,
+    TYPE_EMAIL  // 新增
+};
+</code></pre>
+<br>
+<p><strong>2. mainwindow.cpp - doEventTimeout()</strong>:</p>
+<pre><code class="language-cpp">
+case RemindItem::TYPE_EMAIL: {
+    // 解析邮件地址和内容
+    QStringList parts = ritem-&gt;remind().split(&quot;(&quot;);
+    QString emailTo = parts[0];
+    QString subject = parts.size() &gt; 1 ? parts[1] : &quot;提醒&quot;;
+
+    // 使用 QDesktopServices 打开默认邮件客户端
+    QString mailtoUrl = QString(&quot;mailto:%1?subject=%2&quot;)
+                        .arg(emailTo).arg(subject);
+    QDesktopServices::openUrl(QUrl(mailtoUrl));
+    break;
+}
+</code></pre>
+<br>
+<p><strong>3. mainwindow.ui</strong>: 添加 EmailRadioButton 和邮件地址输入框</p>
+<br>
+<hr>
+<br>
+<h3>场景3: 修改提醒触发精度(改为整分钟触发)</h3>
+<br>
+<p><strong>mainwindow.cpp - on_addButton_clicked()</strong>:</p>
+<pre><code class="language-cpp">
+// 原代码(精确到秒):
+time.setHMS(time.hour(), time.minute(), QTime::currentTime().second(), 0);
+
+// 修改为整分钟触发:
+time.setHMS(time.hour(), time.minute(), 0, 0);
+</code></pre>
+<br>
+<hr>
+<br>
+<h3>场景4: 修改系统命令倒计时时长</h3>
+<br>
+<p><strong>mainwindow.cpp - doEventTimeout()</strong>:</p>
+<pre><code class="language-cpp">
+// 原代码(30秒):
+m_seconds = 30;
+
+// 修改为60秒:
+m_seconds = 60;
+</code></pre>
+<br>
+<hr>
+<br>
+<p><strong>文档生成日期</strong>: 2026-06-23</p>
+<p><strong>文档版本</strong>: 1.0</p>
+<p><strong>适用项目版本</strong>: CetRemind V1.3.3</p>
+<br>
+<p>📄 文档转换 · 笔名 CetXiyuan</p>
+<br>
+    </div>
+    <div class="toast" id="toast">✅ 已复制全文</div>
+    <script>
+        hljs.highlightAll();
+        function copyAll() {
+            navigator.clipboard.writeText(document.getElementById('doc-content').innerText).then(() => {
+                const toast = document.getElementById('toast');
+                toast.style.display = 'block';
+                setTimeout(() => toast.style.display = 'none', 2000);
+            });
+        }
+    </script>
+</body>
+</html>

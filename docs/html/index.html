@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CetRemind 技术文档中心</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            line-height: 1.8;
+            color: #1e2a3e;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        .content {
+            padding: 40px;
+        }
+        .doc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .doc-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 25px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .doc-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(102,126,234,0.2);
+        }
+        .doc-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.4em;
+        }
+        .doc-card p {
+            color: #64748b;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+        }
+        .doc-links {
+            display: flex;
+            gap: 10px;
+        }
+        .doc-links a {
+            flex: 1;
+            padding: 8px 15px;
+            text-align: center;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: all 0.2s;
+        }
+        .md-link {
+            background: #e0e7ff;
+            color: #4c1d95;
+        }
+        .md-link:hover {
+            background: #c7d2fe;
+        }
+        .html-link {
+            background: #667eea;
+            color: white;
+        }
+        .html-link:hover {
+            background: #5568d3;
+        }
+        h2 {
+            color: #1e2a3e;
+            margin: 30px 0 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .quick-start {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .quick-start h3 {
+            color: #92400e;
+            margin-bottom: 10px;
+        }
+        .quick-start ol {
+            margin-left: 20px;
+        }
+        .quick-start li {
+            margin: 8px 0;
+        }
+        .quick-start a {
+            color: #b45309;
+            text-decoration: none;
+            border-bottom: 1px dotted #b45309;
+        }
+        .quick-start a:hover {
+            color: #92400e;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 0.95em;
+        }
+        table th {
+            background: #f1f5f9;
+            font-weight: 600;
+            text-align: left;
+        }
+        table td, table th {
+            border: 1px solid #e2e8f0;
+            padding: 12px;
+        }
+        table tr:nth-child(even) {
+            background: #f9fafb;
+        }
+        table a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        table a:hover {
+            text-decoration: underline;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #64748b;
+            border-top: 1px solid #e2e8f0;
+        }
+        code {
+            background: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.9em;
+            color: #c7254e;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 CetRemind 技术文档中心</h1>
+            <p>版本：V1.3.3 | 最后更新：2026-06-23</p>
+        </div>
+
+        <div class="content">
+            <h2>📖 核心技术文档</h2>
+            <div class="doc-grid">
+                <div class="doc-card">
+                    <h3>🏗️ 架构设计</h3>
+                    <p>项目架构、模块设计、核心类详解、设计决策</p>
+                    <div class="doc-links">
+                        <a href="../CetRemind_架构设计.md" class="md-link">Markdown</a>
+                        <a href="CetRemind_架构设计.html" class="html-link">HTML</a>
+                    </div>
+                </div>
+
+                <div class="doc-card">
+                    <h3>📖 API参考</h3>
+                    <p>完整API文档、类方法、枚举定义、私有成员</p>
+                    <div class="doc-links">
+                        <a href="../CetRemind_API参考.md" class="md-link">Markdown</a>
+                        <a href="CetRemind_API参考.html" class="html-link">HTML</a>
+                    </div>
+                </div>
+
+                <div class="doc-card">
+                    <h3>🔨 构建与运行指南</h3>
+                    <p>环境配置、编译构建、安装部署、常见问题</p>
+                    <div class="doc-links">
+                        <a href="../CetRemind_构建与运行指南.md" class="md-link">Markdown</a>
+                        <a href="CetRemind_构建与运行指南.html" class="html-link">HTML</a>
+                    </div>
+                </div>
+
+                <div class="doc-card">
+                    <h3>🛠️ 维护者指南</h3>
+                    <p>代码规范、测试流程、发布管理、修改场景</p>
+                    <div class="doc-links">
+                        <a href="../CetRemind_维护者指南.md" class="md-link">Markdown</a>
+                        <a href="CetRemind_维护者指南.html" class="html-link">HTML</a>
+                    </div>
+                </div>
+            </div>
+
+            <h2>🎯 快速开始</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="quick-start">
+                    <h3>新手入门路径</h3>
+                    <ol>
+                        <li><a href="CetRemind_架构设计.html">了解项目</a> - 项目概述</li>
+                        <li><a href="CetRemind_构建与运行指南.html">搭建环境</a> - 环境要求</li>
+                        <li><a href="CetRemind_构建与运行指南.html">编译运行</a> - 构建步骤</li>
+                        <li><a href="CetRemind_架构设计.html">理解代码</a> - 模块划分</li>
+                        <li><a href="CetRemind_API参考.html">查阅API</a> - 核心类API</li>
+                    </ol>
+                </div>
+
+                <div class="quick-start" style="background: #dbeafe; border-left-color: #3b82f6;">
+                    <h3 style="color: #1e40af;">开发者路径</h3>
+                    <ol>
+                        <li><a href="CetRemind_维护者指南.html" style="color: #1d4ed8; border-bottom-color: #1d4ed8;">代码规范</a> - 代码风格规范</li>
+                        <li><a href="CetRemind_维护者指南.html" style="color: #1d4ed8; border-bottom-color: #1d4ed8;">Git工作流</a> - 版本控制工作流</li>
+                        <li><a href="CetRemind_API参考.html" style="color: #1d4ed8; border-bottom-color: #1d4ed8;">核心API</a> - 核心类API</li>
+                        <li><a href="CetRemind_维护者指南.html" style="color: #1d4ed8; border-bottom-color: #1d4ed8;">修改示例</a> - 常见修改场景</li>
+                        <li><a href="CetRemind_维护者指南.html" style="color: #1d4ed8; border-bottom-color: #1d4ed8;">发布流程</a> - 发布流程</li>
+                    </ol>
+                </div>
+            </div>
+
+            <h2>🔍 常见问题索引</h2>
+            <table>
+                <tr>
+                    <th>问题</th>
+                    <th>文档位置</th>
+                </tr>
+                <tr>
+                    <td>如何搭建开发环境？</td>
+                    <td><a href="CetRemind_构建与运行指南.html">构建与运行指南</a> - 第一章、第三章</td>
+                </tr>
+                <tr>
+                    <td>如何编译项目？</td>
+                    <td><a href="CetRemind_构建与运行指南.html">构建与运行指南</a> - 第四章</td>
+                </tr>
+                <tr>
+                    <td>找不到Qt库怎么办？</td>
+                    <td><a href="CetRemind_构建与运行指南.html">构建与运行指南</a> - 第九章问题1</td>
+                </tr>
+                <tr>
+                    <td>运行时缺少DLL？</td>
+                    <td><a href="CetRemind_构建与运行指南.html">构建与运行指南</a> - 第九章问题3</td>
+                </tr>
+                <tr>
+                    <td>如何添加新的提醒类型？</td>
+                    <td><a href="CetRemind_维护者指南.html">维护者指南</a> - 第六章场景1</td>
+                </tr>
+                <tr>
+                    <td>如何修改代码风格？</td>
+                    <td><a href="CetRemind_维护者指南.html">维护者指南</a> - 第一章</td>
+                </tr>
+                <tr>
+                    <td>如何发布新版本？</td>
+                    <td><a href="CetRemind_维护者指南.html">维护者指南</a> - 第五章</td>
+                </tr>
+                <tr>
+                    <td>MainWindow有哪些方法？</td>
+                    <td><a href="CetRemind_API参考.html">API参考</a> - 第二章2.1节</td>
+                </tr>
+                <tr>
+                    <td>配置文件格式是什么？</td>
+                    <td><a href="CetRemind_架构设计.html">架构设计</a> - 第五章</td>
+                </tr>
+                <tr>
+                    <td>项目依赖哪些库？</td>
+                    <td><a href="CetRemind_架构设计.html">架构设计</a> - 第六章</td>
+                </tr>
+            </table>
+
+            <h2>📊 文档统计</h2>
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">技术文档</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">1,397</div>
+                    <div class="stat-label">总行数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">50+</div>
+                    <div class="stat-label">代码示例</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">40+</div>
+                    <div class="stat-label">表格数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">28</div>
+                    <div class="stat-label">章节数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">100KB</div>
+                    <div class="stat-label">总大小</div>
+                </div>
+            </div>
+
+            <h2>📝 更新文档</h2>
+            <p>修改 Markdown 文件后，运行以下命令重新生成 HTML：</p>
+            <pre style="background: #f1f5f9; padding: 15px; border-radius: 5px; overflow-x: auto;"><code>cd docs
+python3 generate_4docs_html.py</code></pre>
+        </div>
+
+        <div class="footer">
+            <p><strong>文档中心维护</strong>: CetXiyuan | <strong>技术支持</strong>: https://www.cetxiyuan.com/</p>
+            <p style="margin-top: 10px;">📄 文档转换 · 笔名 CetXiyuan</p>
+        </div>
+    </div>
+</body>
+</html>
