@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CetRemind_架构设计</title>
+    <title>CetRemind 架构设计</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
@@ -38,6 +38,7 @@
         table th { background: #f6f8fa; font-weight: 600; }
         table td, table th { border: 1px solid #e2e8f0; padding: 10px; text-align: left; }
         table tr:nth-child(even) { background: #f9fafb; }
+        ul, ol { margin: 10px 0; }
         li { margin: 5px 0 5px 30px; }
         hr { border: none; border-top: 1px solid #e2e8f0; margin: 20px 0; }
         .copy-btn { position: fixed; top: 20px; right: 20px; background: #3b82f6; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; z-index: 1000; }
@@ -50,22 +51,21 @@
     <button class="copy-btn" onclick="copyAll()">📋 Copy</button>
     <div id="doc-content">
         <h1>CetRemind 架构设计</h1>
-<br>
-<blockquote>版本：V1.3.3 | 技术栈：Qt5.15.2 + C++11 + MinGW 32bit | 平台：Windows</blockquote>
-<br>
-<hr>
-<br>
+<blockquote>
+<p>版本：V1.3.3 | 技术栈：Qt5.15.2 + C++11 + MinGW 32bit | 平台：Windows</p>
+</blockquote>
+<hr />
 <h2>一、项目概述</h2>
-<br>
 <p>CetRemind 是一款运行于 Windows 系统托盘的桌面定时提醒工具，支持多条提醒规则的管理，可触发打开网页、弹出提醒框、执行系统命令三种动作。同时集成了企业内部打卡/加班贡献统计功能。</p>
-<br>
 <p><strong>核心特性：</strong></p>
-<br>
 <table>
+<thead>
 <tr>
 <th>特性</th>
 <th>说明</th>
 </tr>
+</thead>
+<tbody>
 <tr>
 <td>系统托盘驻留</td>
 <td>关闭主窗口后应用继续在后台运行，托盘单击可恢复窗口</td>
@@ -80,7 +80,7 @@
 </tr>
 <tr>
 <td>数据本地持久化</td>
-<td>所有提醒规则存储于 `Settings.ini`，重启自动恢复</td>
+<td>所有提醒规则存储于 <code>Settings.ini</code>，重启自动恢复</td>
 </tr>
 <tr>
 <td>单实例保护</td>
@@ -94,137 +94,128 @@
 <td>贡献统计</td>
 <td>通过 HTTP 接口拉取打卡/加班数据并计算导出</td>
 </tr>
+</tbody>
 </table>
-<br>
-<hr>
-<br>
+<hr />
 <h2>二、整体架构</h2>
-<br>
-<pre><code class="language-plaintext">
-┌─────────────────────────────────────────────────────┐
-│                     CetRemind.exe                   │
-│                                                     │
-│  ┌──────────┐   1秒定时器    ┌──────────────────┐   │
-│  │          │ ─────────────▶ │  doEventTimeout  │   │
-│  │          │               │  轮询所有提醒项   │   │
-│  │   Main   │               └────────┬─────────┘   │
-│  │  Window  │                        │ 触发          │
-│  │          │          ┌─────────────┼─────────────┐│
-│  │          │          ▼             ▼             ▼ │
-│  │          │      打开URL      弹出提醒框    执行命令 │
-│  └────┬─────┘                                       │
-│       │ 管理                                         │
-│  ┌────▼──────────────────────────────────────────┐  │
-│  │              RemindItem List                  │  │
-│  │   [ID | 事件名 | Kind | Type | 时间 | remind]  │  │
-│  └───────────────────────────────────────────────┘  │
-│                                                     │
-│  ┌──────────────┐        ┌────────────────────────┐ │
-│  │ RemindDialog │        │  ContributionDialog    │ │
-│  │  (新增/查看)  │        │  (打卡贡献统计 + HTTP) │ │
-│  └──────────────┘        └────────────────────────┘ │
-│                                                     │
-│  ┌───────────────────────────────────────────────┐  │
-│  │          Settings.ini (本地持久化)             │  │
-│  │  [RemindEvent] name0/kind0/type0/time0/...    │  │
-│  │  [RemindUser]  username / password            │  │
-│  └───────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────┘
-</code></pre>
-<br>
-<hr>
-<br>
+<div class="codehilite"><pre><span></span><code><span class="err">┌─────────────────────────────────────────────────────┐</span>
+<span class="err">│</span><span class="w">                     </span><span class="n">CetRemind</span><span class="p">.</span><span class="n">exe</span><span class="w">                   </span><span class="err">│</span>
+<span class="err">│</span><span class="w">                                                     </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">┌──────────┐</span><span class="w">   </span><span class="mi">1</span><span class="n">秒定时器</span><span class="w">    </span><span class="err">┌──────────────────┐</span><span class="w">   </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">│</span><span class="w">          </span><span class="err">│</span><span class="w"> </span><span class="err">─────────────▶</span><span class="w"> </span><span class="err">│</span><span class="w">  </span><span class="n">doEventTimeout</span><span class="w">  </span><span class="err">│</span><span class="w">   </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">│</span><span class="w">          </span><span class="err">│</span><span class="w">               </span><span class="err">│</span><span class="w">  </span><span class="n">轮询所有提醒项</span><span class="w">   </span><span class="err">│</span><span class="w">   </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">│</span><span class="w">   </span><span class="n">Main</span><span class="w">   </span><span class="err">│</span><span class="w">               </span><span class="err">└────────┬─────────┘</span><span class="w">   </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">│</span><span class="w">  </span><span class="k">Window</span><span class="w">  </span><span class="err">│</span><span class="w">                        </span><span class="err">│</span><span class="w"> </span><span class="n">触发</span><span class="w">          </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">│</span><span class="w">          </span><span class="err">│</span><span class="w">          </span><span class="err">┌─────────────┼─────────────┐│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">│</span><span class="w">          </span><span class="err">│</span><span class="w">          </span><span class="err">▼</span><span class="w">             </span><span class="err">▼</span><span class="w">             </span><span class="err">▼</span><span class="w"> </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">│</span><span class="w">          </span><span class="err">│</span><span class="w">      </span><span class="n">打开URL</span><span class="w">      </span><span class="n">弹出提醒框</span><span class="w">    </span><span class="n">执行命令</span><span class="w"> </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">└────┬─────┘</span><span class="w">                                       </span><span class="err">│</span>
+<span class="err">│</span><span class="w">       </span><span class="err">│</span><span class="w"> </span><span class="n">管理</span><span class="w">                                         </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">┌────▼──────────────────────────────────────────┐</span><span class="w">  </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">│</span><span class="w">              </span><span class="n">RemindItem</span><span class="w"> </span><span class="n">List</span><span class="w">                  </span><span class="err">│</span><span class="w">  </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">│</span><span class="w">   </span><span class="o">[</span><span class="n">ID | 事件名 | Kind | Type | 时间 | remind</span><span class="o">]</span><span class="w">  </span><span class="err">│</span><span class="w">  </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">└───────────────────────────────────────────────┘</span><span class="w">  </span><span class="err">│</span>
+<span class="err">│</span><span class="w">                                                     </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">┌──────────────┐</span><span class="w">        </span><span class="err">┌────────────────────────┐</span><span class="w"> </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">│</span><span class="w"> </span><span class="n">RemindDialog</span><span class="w"> </span><span class="err">│</span><span class="w">        </span><span class="err">│</span><span class="w">  </span><span class="n">ContributionDialog</span><span class="w">    </span><span class="err">│</span><span class="w"> </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">│</span><span class="w">  </span><span class="p">(</span><span class="n">新增</span><span class="o">/</span><span class="n">查看</span><span class="p">)</span><span class="w">  </span><span class="err">│</span><span class="w">        </span><span class="err">│</span><span class="w">  </span><span class="p">(</span><span class="n">打卡贡献统计</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">HTTP</span><span class="p">)</span><span class="w"> </span><span class="err">│</span><span class="w"> </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">└──────────────┘</span><span class="w">        </span><span class="err">└────────────────────────┘</span><span class="w"> </span><span class="err">│</span>
+<span class="err">│</span><span class="w">                                                     </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">┌───────────────────────────────────────────────┐</span><span class="w">  </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">│</span><span class="w">          </span><span class="n">Settings</span><span class="p">.</span><span class="n">ini</span><span class="w"> </span><span class="p">(</span><span class="n">本地持久化</span><span class="p">)</span><span class="w">             </span><span class="err">│</span><span class="w">  </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">│</span><span class="w">  </span><span class="o">[</span><span class="n">RemindEvent</span><span class="o">]</span><span class="w"> </span><span class="n">name0</span><span class="o">/</span><span class="n">kind0</span><span class="o">/</span><span class="n">type0</span><span class="o">/</span><span class="n">time0</span><span class="o">/</span><span class="p">...</span><span class="w">    </span><span class="err">│</span><span class="w">  </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">│</span><span class="w">  </span><span class="o">[</span><span class="n">RemindUser</span><span class="o">]</span><span class="w">  </span><span class="n">username</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">password</span><span class="w">            </span><span class="err">│</span><span class="w">  </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">└───────────────────────────────────────────────┘</span><span class="w">  </span><span class="err">│</span>
+<span class="err">└─────────────────────────────────────────────────────┘</span>
+</code></pre></div>
+
+<hr />
 <h2>三、模块划分与职责</h2>
-<br>
-<h3>3.1 入口模块 — `main.cpp`</h3>
-<br>
+<h3>3.1 入口模块 — <code>main.cpp</code></h3>
 <p><strong>职责：</strong> 应用初始化与全局保护。</p>
-<br>
 <table>
+<thead>
 <tr>
 <th>功能点</th>
 <th>实现方式</th>
 </tr>
+</thead>
+<tbody>
 <tr>
 <td>高 DPI 适配</td>
-<td>`Qt::AA_EnableHighDpiScaling` + `PassThrough` 缩放策略</td>
+<td><code>Qt::AA_EnableHighDpiScaling</code> + <code>PassThrough</code> 缩放策略</td>
 </tr>
 <tr>
 <td>单实例保护</td>
-<td>`QSharedMemory` 绑定应用名，`attach()` 成功则已有实例在运行</td>
+<td><code>QSharedMemory</code> 绑定应用名，<code>attach()</code> 成功则已有实例在运行</td>
 </tr>
 <tr>
 <td>开机自启</td>
-<td>写入注册表 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`</td>
+<td>写入注册表 <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run</code></td>
 </tr>
 <tr>
 <td>全局样式</td>
-<td>`QStyleFactory` 取最后一个样式（Windows Vista 风格）</td>
+<td><code>QStyleFactory</code> 取最后一个样式（Windows Vista 风格）</td>
 </tr>
+</tbody>
 </table>
-<br>
-<hr>
-<br>
-<h3>3.2 主窗口模块 — `MainWindow`</h3>
-<br>
+<hr />
+<h3>3.2 主窗口模块 — <code>MainWindow</code></h3>
 <p><strong>文件：</strong> <code>mainwindow.h</code> / <code>mainwindow.cpp</code> / <code>mainwindow.ui</code></p>
-<br>
 <p><strong>职责：</strong> 应用核心控制器，负责提醒规则的增删、定时检测、配置持久化、托盘管理。</p>
-<br>
 <h4>关键成员</h4>
-<br>
 <table>
+<thead>
 <tr>
 <th>成员</th>
 <th>类型</th>
 <th>用途</th>
 </tr>
+</thead>
+<tbody>
 <tr>
-<td>`m_eventTimer`</td>
-<td>`QTimer*`</td>
+<td><code>m_eventTimer</code></td>
+<td><code>QTimer*</code></td>
 <td>1秒间隔，驱动提醒检测</td>
 </tr>
 <tr>
-<td>`m_settings`</td>
-<td>`QSettings*`</td>
-<td>读写同目录 `Settings.ini`</td>
+<td><code>m_settings</code></td>
+<td><code>QSettings*</code></td>
+<td>读写同目录 <code>Settings.ini</code></td>
 </tr>
 <tr>
-<td>`m_remindDlg`</td>
-<td>`RemindDialog*`</td>
+<td><code>m_remindDlg</code></td>
+<td><code>RemindDialog*</code></td>
 <td>复用的新增/查看对话框</td>
 </tr>
 <tr>
-<td>`m_contributionDlg`</td>
-<td>`ContributionDialog*`</td>
+<td><code>m_contributionDlg</code></td>
+<td><code>ContributionDialog*</code></td>
 <td>打卡统计对话框</td>
 </tr>
 <tr>
-<td>`m_kind`</td>
-<td>`RemindItem::Kind`</td>
+<td><code>m_kind</code></td>
+<td><code>RemindItem::Kind</code></td>
 <td>当前选中的提醒类型(每天/星期/日期)</td>
 </tr>
 <tr>
-<td>`m_seconds`</td>
-<td>`int`</td>
+<td><code>m_seconds</code></td>
+<td><code>int</code></td>
 <td>系统命令倒计时剩余秒数(用于倒计时显示)</td>
 </tr>
+</tbody>
 </table>
-<br>
 <h4>核心流程</h4>
-<br>
 <p><strong>新增提醒：</strong></p>
-<pre><code class="language-plaintext">
-用户填写表单 → on_addButton_clicked()
+<div class="codehilite"><pre><span></span><code>用户填写表单 → on_addButton_clicked()
   → 读取 Kind/Type/时间/内容
   → time.setHMS(h, m, currentSecond, 0)  ← 触发秒与当前秒对齐
   → 弹出 RemindDialog 输入事件名
   → appendToRemindList() 添加到 QListWidget
-</code></pre>
-<br>
+</code></pre></div>
+
 <p><strong>提醒触发（每秒执行）：</strong></p>
-<pre><code class="language-plaintext">
-doEventTimeout()
+<div class="codehilite"><pre><span></span><code>doEventTimeout()
   → 遍历 remindListWidget 所有 RemindItem
   → 按 Kind 匹配：每天(时分秒) / 星期(时分秒+星期) / 日期(日期+时分秒)
   → 匹配成功 → 写入 recordListWidget 触发记录
@@ -232,89 +223,83 @@ doEventTimeout()
       TYPE_URLPATH    → QDesktopServices::openUrl()
       TYPE_REMINDBOX  → QMessageBox + 「5分钟后提醒」→ setTmpTime(+300s)
       TYPE_SYSTEMCMD  → 30秒倒计时 QMessageBox → QProcess 执行命令
-</code></pre>
-<br>
-<p><strong>配置持久化（关闭时触发）：</strong></p>
-<pre><code class="language-plaintext">
-closeEvent()
-  → [RemindEvent] 按索引写入所有提醒项
-  → 超出当前数量的旧索引用空值覆盖（实现删除）
-  → [RemindUser] 写入 ContributionDialog 的账号密码
-</code></pre>
-<br>
-<p><strong>日志重定向：</strong></p>
-<li><code>ENABLE_DEBUG_TOFILE=1</code> 时，<code>qInstallMessageHandler</code> 将所有 <code>qDebug/qWarning</code> 输出到：</li>
-<p>  <code>&lt;exeDir&gt;/Log/&lt;yyyy-MM-dd&gt;/CetRemind-AppRun.log</code></p>
-<br>
-<hr>
-<br>
-<h3>3.3 提醒数据模型 — `RemindItem`</h3>
-<br>
-<p><strong>文件：</strong> <code>reminditem.h</code> / <code>reminditem.cpp</code></p>
-<br>
-<p><strong>职责：</strong> <code>QListWidgetItem</code> 的子类，每个实例代表一条提醒规则，既作为 UI 列表项，又作为数据载体。</p>
-<br>
-<h4>枚举定义</h4>
-<br>
-<pre><code class="language-cpp">
-enum Kind {
-    KIND_EVERY_DAY = 0,  // 每天提醒
-    KIND_WEEK,           // 星期提醒
-    KIND_DATE,           // 指定日期提醒
-};
+</code></pre></div>
 
-enum Type {
-    TYPE_URLPATH = 0,    // 打开 URL
-    TYPE_REMINDBOX,      // 弹出提醒框
-    TYPE_SYSTEMCMD,      // 执行系统命令
-};
-</code></pre>
-<br>
+<p><strong>配置持久化（关闭时触发）：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">closeEvent</span><span class="p">()</span>
+<span class="w">  </span><span class="err">→</span><span class="w"> </span><span class="o">[</span><span class="n">RemindEvent</span><span class="o">]</span><span class="w"> </span><span class="n">按索引写入所有提醒项</span>
+<span class="w">  </span><span class="err">→</span><span class="w"> </span><span class="n">超出当前数量的旧索引用空值覆盖</span><span class="err">（</span><span class="n">实现删除</span><span class="err">）</span>
+<span class="w">  </span><span class="err">→</span><span class="w"> </span><span class="o">[</span><span class="n">RemindUser</span><span class="o">]</span><span class="w"> </span><span class="n">写入</span><span class="w"> </span><span class="n">ContributionDialog</span><span class="w"> </span><span class="n">的账号密码</span>
+</code></pre></div>
+
+<p><strong>日志重定向：</strong><br />
+- <code>ENABLE_DEBUG_TOFILE</code> 宏控制（当前代码默认为 <code>1</code>），<code>qInstallMessageHandler</code> 将所有 <code>qDebug/qWarning</code> 输出到：<br />
+<code>&lt;exeDir&gt;/Log/&lt;yyyy-MM-dd&gt;/CetRemind-AppRun.log</code></p>
+<hr />
+<h3>3.3 提醒数据模型 — <code>RemindItem</code></h3>
+<p><strong>文件：</strong> <code>reminditem.h</code> / <code>reminditem.cpp</code></p>
+<p><strong>职责：</strong> <code>QListWidgetItem</code> 的子类，每个实例代表一条提醒规则，既作为 UI 列表项，又作为数据载体。</p>
+<h4>枚举定义</h4>
+<div class="codehilite"><pre><span></span><code><span class="k">enum</span><span class="w"> </span><span class="nc">Kind</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">KIND_EVERY_DAY</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">  </span><span class="c1">// 每天提醒</span>
+<span class="w">    </span><span class="n">KIND_WEEK</span><span class="p">,</span><span class="w">           </span><span class="c1">// 星期提醒</span>
+<span class="w">    </span><span class="n">KIND_DATE</span><span class="p">,</span><span class="w">           </span><span class="c1">// 指定日期提醒</span>
+<span class="p">};</span>
+
+<span class="k">enum</span><span class="w"> </span><span class="nc">Type</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">TYPE_URLPATH</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">    </span><span class="c1">// 打开 URL</span>
+<span class="w">    </span><span class="n">TYPE_REMINDBOX</span><span class="p">,</span><span class="w">      </span><span class="c1">// 弹出提醒框</span>
+<span class="w">    </span><span class="n">TYPE_SYSTEMCMD</span><span class="p">,</span><span class="w">      </span><span class="c1">// 执行系统命令</span>
+<span class="p">};</span>
+</code></pre></div>
+
 <h4>关键字段</h4>
-<br>
 <table>
+<thead>
 <tr>
 <th>字段</th>
 <th>说明</th>
 </tr>
+</thead>
+<tbody>
 <tr>
-<td>`m_time`</td>
+<td><code>m_time</code></td>
 <td>原始设定时间（持久化用）</td>
 </tr>
 <tr>
-<td>`m_tmpTime`</td>
+<td><code>m_tmpTime</code></td>
 <td>实际触发时间（可被「5分钟后提醒」动态修改）</td>
 </tr>
 <tr>
-<td>`m_weekIndex`</td>
-<td>星期索引（0=不适用，1-7=周一至周日）</td>
+<td><code>m_weekIndex</code></td>
+<td>星期索引（-1=不适用，有效值来自 weekComboBox 当前选中项）</td>
 </tr>
 <tr>
-<td>`m_date`</td>
+<td><code>m_date</code></td>
 <td>指定日期提醒用，非日期模式时为空</td>
 </tr>
 <tr>
-<td>`m_remind`</td>
+<td><code>m_remind</code></td>
 <td>触发内容（URL / 提醒文字 / 命令字符串）</td>
 </tr>
+</tbody>
 </table>
-<br>
-<blockquote>**注意：** 系统命令的 `m_remind` 格式为 `命令字符串(显示文字`，以 `(` 为分隔符，前半部分是执行命令，后半部分显示在确认框按钮上。</blockquote>
-<br>
-<hr>
-<br>
-<h3>3.4 提醒确认对话框 — `RemindDialog`</h3>
-<br>
+<blockquote>
+<p><strong>注意：</strong> 系统命令的 <code>m_remind</code> 格式为 <code>命令字符串(显示文字</code>，以 <code>(</code> 为分隔符，前半部分是执行命令，后半部分显示在确认框按钮上。</p>
+</blockquote>
+<hr />
+<h3>3.4 提醒确认对话框 — <code>RemindDialog</code></h3>
 <p><strong>文件：</strong> <code>reminddialog.h</code> / <code>reminddialog.cpp</code> / <code>reminddialog.ui</code></p>
-<br>
 <p><strong>职责：</strong> 双模式对话框——新增提醒时要求用户输入事件名称（编辑模式），双击列表项时只读展示提醒详情（只读模式）。</p>
-<br>
 <table>
+<thead>
 <tr>
 <th>模式</th>
 <th>触发时机</th>
 <th>关键差异</th>
 </tr>
+</thead>
+<tbody>
 <tr>
 <td>编辑模式</td>
 <td>点击「添加」按钮</td>
@@ -325,90 +310,85 @@ enum Type {
 <td>双击列表项 / 右键「详情」</td>
 <td>隐藏「确定」按钮，名称禁用</td>
 </tr>
+</tbody>
 </table>
-<br>
-<hr>
-<br>
-<h3>3.5 贡献统计模块 — `ContributionDialog`</h3>
-<br>
+<hr />
+<h3>3.5 贡献统计模块 — <code>ContributionDialog</code></h3>
 <p><strong>文件：</strong> <code>contributiondialog.h</code> / <code>contributiondialog.cpp</code> / <code>contributiondialog.ui</code></p>
-<br>
 <p><strong>职责：</strong> 通过 HTTP 接口获取企业内部打卡和加班数据，计算贡献值并支持导出。</p>
-<br>
 <h4>网络请求流程</h4>
-<br>
-<pre><code class="language-plaintext">
-passportLoginAuth()          ← 账号密码登录，获取 Cookie
-  ↓ (Cookie)
-getMonthSignInfo()           ← 拉取当月打卡记录
-getWorkOvertimeDetailList()  ← 拉取加班明细列表
-  ↓
-doReplyFinished()            ← 统一处理响应
-  → parseMonthSignInfoJSON()
-  → parseWorkOvertimeDetailListJSON()
-  ↓
-计算每日工时 / 假期类型 / 贡献基数
-  ↓
-on_exportButton_clicked()    ← 导出结果
-</code></pre>
-<br>
+<div class="codehilite"><pre><span></span><code><span class="n">on_calculateButton_clicked</span><span class="p">()</span><span class="w">  </span><span class="err">←</span><span class="w"> </span><span class="err">用户点击</span><span class="s2">&quot;计算&quot;</span><span class="err">按钮</span>
+<span class="w">  </span><span class="err">↓</span>
+<span class="n">passportLoginAuth</span><span class="p">()</span><span class="w">           </span><span class="err">←</span><span class="w"> </span><span class="err">账号密码登录，获取</span><span class="w"> </span><span class="n">Cookie</span>
+<span class="w">  </span><span class="err">↓</span><span class="w"> </span><span class="p">(</span><span class="n">Cookie</span><span class="p">)</span>
+<span class="n">getMonthSignInfo</span><span class="p">()</span><span class="w">            </span><span class="err">←</span><span class="w"> </span><span class="err">拉取当月打卡记录</span>
+<span class="n">getWorkOvertimeDetailList</span><span class="p">()</span><span class="w">   </span><span class="err">←</span><span class="w"> </span><span class="err">拉取加班明细列表</span>
+<span class="w">  </span><span class="err">↓</span>
+<span class="n">doReplyFinished</span><span class="p">()</span><span class="w">             </span><span class="err">←</span><span class="w"> </span><span class="err">统一处理所有网络响应</span>
+<span class="w">  </span><span class="err">→</span><span class="w"> </span><span class="n">parseMonthSignInfoJSON</span><span class="p">()</span>
+<span class="w">  </span><span class="err">→</span><span class="w"> </span><span class="n">parseWorkOvertimeDetailListJSON</span><span class="p">()</span>
+<span class="w">  </span><span class="err">↓</span>
+<span class="err">计算每日工时</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="err">假期类型</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="err">贡献基数</span>
+<span class="w">  </span><span class="err">↓</span>
+<span class="n">on_exportButton_clicked</span><span class="p">()</span><span class="w">     </span><span class="err">←</span><span class="w"> </span><span class="err">用户点击</span><span class="s2">&quot;导出&quot;</span><span class="err">，输出结果</span>
+</code></pre></div>
+
 <h4>关键数据结构</h4>
-<br>
 <table>
+<thead>
 <tr>
 <th>字段</th>
 <th>类型</th>
 <th>说明</th>
 </tr>
+</thead>
+<tbody>
 <tr>
-<td>`m_dayHours`</td>
-<td>`QMap&lt;QString, double&gt;`</td>
+<td><code>m_dayHours</code></td>
+<td><code>QMap&lt;QString, double&gt;</code></td>
 <td>每天实际工时（小时）</td>
 </tr>
 <tr>
-<td>`m_dayRecords`</td>
-<td>`QMap&lt;QString, QString&gt;`</td>
+<td><code>m_dayRecords</code></td>
+<td><code>QMap&lt;QString, QString&gt;</code></td>
 <td>每天打卡记录文本</td>
 </tr>
 <tr>
-<td>`m_contrInfo`</td>
-<td>`QMultiMap&lt;QString, contributionInfo&gt;`</td>
+<td><code>m_contrInfo</code></td>
+<td><code>QMultiMap&lt;QString, contributionInfo&gt;</code></td>
 <td>加班贡献明细（支持一天多条）</td>
 </tr>
 <tr>
-<td>`m_cookie`</td>
-<td>`QByteArray`</td>
+<td><code>m_cookie</code></td>
+<td><code>QByteArray</code></td>
 <td>登录后的会话 Cookie</td>
 </tr>
+</tbody>
 </table>
-<br>
-<hr>
-<br>
-<h3>3.6 版本管理 — `version.h`</h3>
-<br>
+<hr />
+<h3>3.6 版本管理 — <code>version.h</code></h3>
 <p>所有版本信息集中在此头文件，修改版本号只需改此文件。</p>
-<br>
-<pre><code class="language-cpp">
-#define VER_MAJOR    1   // 主版本号
-#define VER_MINOR    3   // 次版本号
-#define VER_MICRO    3   // 修订号
+<div class="codehilite"><pre><span></span><code><span class="cp"># define VER_MAJOR    1   </span><span class="c1">// 主版本号</span>
+<span class="cp"># define VER_MINOR    3   </span><span class="c1">// 次版本号</span>
+<span class="cp"># define VER_MICRO    3   </span><span class="c1">// 修订号</span>
+<span class="cp"># define PATCH_PACKET &quot;9201&quot;  </span><span class="c1">// 补丁包号(月+日+序号)</span>
 
-// IS_RELEASE_VERSION = 1：正式版，APP_VERSION = &quot;1.3.3&quot;
-// IS_RELEASE_VERSION = 0：补丁版，APP_VERSION = &quot;1.3.3.9201&quot;
-</code></pre>
-<br>
-<p><strong>版本编码规则（<code>RELEASE_DATE</code>）：</strong></p>
-<p><code>CXYQK5152.CRMD130.G214</code> 含义：</p>
-<li><code>CXYQK5152</code>：CetXiyuan Qt Kernel 5.15.2</li>
-<li><code>CRMD130</code>：CetRemind 版本内部编号 130</li>
-<li><code>G214</code>：年份字母编码 + 月日</li>
-<br>
-<hr>
-<br>
+<span class="c1">// IS_RELEASE_VERSION = 1：正式版，APP_VERSION = &quot;1.3.3&quot;</span>
+<span class="c1">// IS_RELEASE_VERSION = 0：补丁版，APP_VERSION = &quot;1.3.3.9201&quot;</span>
+</code></pre></div>
+
+<p><strong>版本编码规则（<code>RELEASE_DATE</code>）：</strong><br />
+<code>(CXYQK5152.CRMD130.G214)</code> 含义：<br />
+- <code>CXYQK5152</code>：CetXiyuan Qt Kernel 5.15.2<br />
+- <code>CRMD130</code>：CetRemind 版本内部编号 130（对应 V1.3.0）<br />
+- <code>G214</code>：日期编码（G=2026年, 2=2月, 14经偏移=8日），代表 2026-02-08<br />
+  - 年份字母：A=2020, B=2021, C=2022, D=2023, E=2024, F=2025, G=2026...</p>
+<blockquote>
+<p><strong>注意</strong>：<code>PATCH_PACKET</code> 补丁包号（月+日+当天序号）会频繁更新，非正式版时才体现在版本号字符串中。</p>
+</blockquote>
+<hr />
 <h2>四、目录结构</h2>
-<br>
-<pre><code class="language-plaintext">
-CetRemind/
+<div class="codehilite"><pre><span></span><code>CetRemind/
 ├── CetRemind/                  # 源码目录
 │   ├── main.cpp                # 程序入口
 │   ├── mainwindow.h/cpp/ui     # 主窗口
@@ -431,105 +411,84 @@ CetRemind/
 ├── docs/                       # 文档目录
 ├── CLAUDE.md                   # AI 协作指引
 └── README.md                   # 项目简介
-</code></pre>
-<br>
-<hr>
-<br>
+</code></pre></div>
+
+<hr />
 <h2>五、数据持久化格式</h2>
-<br>
 <p>配置文件路径：<code>&lt;exe所在目录&gt;/Settings.ini</code></p>
-<br>
-<pre><code class="language-ini">
-[RemindEvent]
-name0=每日站会
-kind0=0          ; KIND_EVERY_DAY
-type0=1          ; TYPE_REMINDBOX
-time0=09:30:00
-date0=
-week0=-1
-remind0=记得参加每日站会！
+<div class="codehilite"><pre><span></span><code><span class="k">[RemindEvent]</span>
+<span class="na">name0</span><span class="o">=</span><span class="s">每日站会</span>
+<span class="na">kind0</span><span class="o">=</span><span class="s">0</span><span class="w">          </span><span class="c1">; KIND_EVERY_DAY</span>
+<span class="na">type0</span><span class="o">=</span><span class="s">1</span><span class="w">          </span><span class="c1">; TYPE_REMINDBOX</span>
+<span class="na">time0</span><span class="o">=</span><span class="s">09:30:00</span>
+<span class="na">date0</span><span class="o">=</span>
+<span class="na">week0</span><span class="o">=</span><span class="s">-1</span>
+<span class="na">remind0</span><span class="o">=</span><span class="s">记得参加每日站会！</span>
 
-name1=周报提醒
-kind1=1          ; KIND_WEEK
-type1=1          ; TYPE_REMINDBOX
-time1=17:00:00
-week1=5          ; 周五
-remind1=请提交本周周报
+<span class="na">name1</span><span class="o">=</span><span class="s">周报提醒</span>
+<span class="na">kind1</span><span class="o">=</span><span class="s">1</span><span class="w">          </span><span class="c1">; KIND_WEEK</span>
+<span class="na">type1</span><span class="o">=</span><span class="s">1</span><span class="w">          </span><span class="c1">; TYPE_REMINDBOX</span>
+<span class="na">time1</span><span class="o">=</span><span class="s">17:00:00</span>
+<span class="na">week1</span><span class="o">=</span><span class="s">5</span><span class="w">          </span><span class="c1">; 周五</span>
+<span class="na">remind1</span><span class="o">=</span><span class="s">请提交本周周报</span>
 
-[RemindUser]
-username=your_account
-password=encrypted_or_plain
-</code></pre>
-<br>
-<hr>
-<br>
+<span class="k">[RemindUser]</span>
+<span class="na">username</span><span class="o">=</span><span class="s">your_account</span>
+<span class="na">password</span><span class="o">=</span><span class="s">encrypted_or_plain</span>
+</code></pre></div>
+
+<hr />
 <h2>六、模块依赖关系</h2>
-<br>
-<pre><code class="language-plaintext">
-main.cpp
+<div class="codehilite"><pre><span></span><code>main.cpp
   └── MainWindow
         ├── RemindItem          (数据模型，继承 QListWidgetItem)
         ├── RemindDialog        (依赖 RemindItem 枚举)
         └── ContributionDialog  (独立，仅依赖 Qt Network)
-</code></pre>
-<br>
+</code></pre></div>
+
 <p><strong>外部库依赖：</strong></p>
-<br>
-<li>**Qt5 Core**: QObject, QString, QDate, QTime, QSettings, QTimer, QProcess</li>
-<li>**Qt5 Widgets**: QMainWindow, QDialog, QListWidget, QListWidgetItem, QMessageBox, QSystemTrayIcon, QMenu</li>
-<li>**Qt5 Network**: QNetworkAccessManager, QNetworkReply, QNetworkRequest</li>
-<li>**CetProductWizard.dll**: 由 CMakeLists.txt 的 <code>-lCetProductWizard</code> 链接（内部库，未开源）</li>
-<br>
-<hr>
-<br>
+<ul>
+<li><strong>Qt5 Core</strong>: QObject, QString, QDate, QTime, QSettings, QTimer, QProcess</li>
+<li><strong>Qt5 Widgets</strong>: QMainWindow, QDialog, QListWidget, QListWidgetItem, QMessageBox, QSystemTrayIcon, QMenu</li>
+<li><strong>Qt5 Network</strong>: QNetworkAccessManager, QNetworkReply, QNetworkRequest</li>
+<li><strong>CetProductWizard.dll</strong>: 由 CMakeLists.txt 的 <code>-lCetProductWizard</code> 链接（内部库，未开源）</li>
+</ul>
+<hr />
 <h2>七、设计决策与取舍</h2>
-<br>
 <h3>决策1: 使用 QSettings INI 格式存储配置,而非 SQLite 数据库</h3>
-<br>
-<p><strong>理由:</strong></p>
-<li>提醒数据量小(通常 <100 条),INI 格式读写性能足够</li>
-<li>配置文件可直接文本编辑,用户可手动修复损坏数据</li>
-<li>避免引入 SQLite 依赖,减小安装包体积</li>
-<br>
+<p><strong>理由:</strong><br />
+- 提醒数据量小(通常 &lt;100 条),INI 格式读写性能足够<br />
+- 配置文件可直接文本编辑,用户可手动修复损坏数据<br />
+- 避免引入 SQLite 依赖,减小安装包体积</p>
 <p><strong>权衡:</strong> 数据量达到数千条时性能会下降,但对定时提醒场景不现实。</p>
-<br>
 <h3>决策2: 提醒时间精确到秒,且与添加时的当前秒对齐</h3>
-<br>
 <p><strong>实现:</strong></p>
-<pre><code class="language-cpp">
-time.setHMS(time.hour(), time.minute(), QTime::currentTime().second(), 0);
-</code></pre>
-<br>
-<p><strong>理由:</strong></p>
-<li>避免整分钟触发时多个提醒同时弹出</li>
-<li>提供秒级精度,支持未来扩展</li>
-<li>确保添加后至少 1 分钟内不会立即触发</li>
-<br>
+<div class="codehilite"><pre><span></span><code><span class="n">time</span><span class="p">.</span><span class="n">setHMS</span><span class="p">(</span><span class="n">time</span><span class="p">.</span><span class="n">hour</span><span class="p">(),</span><span class="w"> </span><span class="n">time</span><span class="p">.</span><span class="n">minute</span><span class="p">(),</span><span class="w"> </span><span class="n">QTime</span><span class="o">::</span><span class="n">currentTime</span><span class="p">().</span><span class="n">second</span><span class="p">(),</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+</code></pre></div>
+
+<p><strong>理由:</strong><br />
+- 避免整分钟触发时多个提醒同时弹出<br />
+- 提供秒级精度,支持未来扩展<br />
+- 确保添加后至少 1 分钟内不会立即触发</p>
 <h3>决策3: 单实例检测使用 QSharedMemory</h3>
-<br>
-<p><strong>理由:</strong></p>
-<li>Qt 原生跨平台方案</li>
-<li>进程退出时自动释放,无需手动清理</li>
-<li>避免文件锁残留问题</li>
-<br>
-<hr>
-<br>
+<p><strong>理由:</strong><br />
+- Qt 原生跨平台方案<br />
+- 进程退出时自动释放,无需手动清理<br />
+- 避免文件锁残留问题</p>
+<hr />
 <h2>八、扩展点</h2>
-<br>
-<p>1. <strong>增加新的提醒类型(Type)</strong>: 如 TYPE_EMAIL 发送邮件</p>
-<p>2. <strong>支持农历日期提醒</strong>: 添加 KIND_LUNAR 枚举</p>
-<p>3. <strong>支持提醒音效</strong>: 引入 Qt5 Multimedia 模块</p>
-<p>4. <strong>云同步配置文件</strong>: 使用 QNetworkAccessManager 上传/下载</p>
-<p>5. <strong>多语言国际化</strong>: 使用 Qt Linguist 工具</p>
-<br>
-<hr>
-<br>
-<p><strong>文档生成日期</strong>: 2026-06-23</p>
-<p><strong>文档版本</strong>: 1.0</p>
-<p><strong>适用项目版本</strong>: CetRemind V1.3.3</p>
-<br>
+<ol>
+<li><strong>增加新的提醒类型(Type)</strong>: 如 TYPE_EMAIL 发送邮件</li>
+<li><strong>支持农历日期提醒</strong>: 添加 KIND_LUNAR 枚举</li>
+<li><strong>支持提醒音效</strong>: 引入 Qt5 Multimedia 模块</li>
+<li><strong>云同步配置文件</strong>: 使用 QNetworkAccessManager 上传/下载</li>
+<li><strong>多语言国际化</strong>: 使用 Qt Linguist 工具</li>
+</ol>
+<hr />
+<p><strong>文档生成日期</strong>: 2026-07-16<br />
+<strong>文档版本</strong>: 1.1<br />
+<strong>适用项目版本</strong>: CetRemind V1.3.3</p>
 <p>📄 文档转换 · 笔名 CetXiyuan</p>
-<br>
     </div>
     <div class="toast" id="toast">✅ 已复制全文</div>
     <script>

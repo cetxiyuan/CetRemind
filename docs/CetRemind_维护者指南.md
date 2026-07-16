@@ -202,17 +202,18 @@ findstr "trigger" Log\2026-06-23\CetRemind-AppRun.log
 #define VER_MICRO               4   // 小版本号 +1
 
 #define IS_RELEASE_VERSION      1   // 正式版
-#define RELEASE_DATE            "(CXYQK5152.CRMD134.G623)"  // 更新日期
+#define PATCH_PACKET            "9201"  // 补丁包号（非正式版时生效）
+#define RELEASE_DATE            "(CXYQK5152.CRMD140.G716)"  // 更新日期编码
 ```
 
 ### 5.2 更新 CHANGELOG
 
 **CHANGELOG.md**:
 ```markdown
-## [V1.3.4] - 2026-06-23
+## [V1.3.4] - 2026-07-16
 
 ### 新增
-- 添加农历日期提醒功能
+- 更新为自主编译的 OpenSSL 1.1.1t 版本
 
 ### 修复
 - 修复定时器内存泄漏问题
@@ -380,8 +381,8 @@ m_seconds = 60;
 
 ---
 
-**文档生成日期**: 2026-06-23
-**文档版本**: 1.0
+**文档生成日期**: 2026-07-16
+**文档版本**: 1.1
 **适用项目版本**: CetRemind V1.3.3
 
 📄 文档转换 · 笔名 CetXiyuan

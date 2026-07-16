@@ -122,7 +122,7 @@ closeEvent()
 ```
 
 **日志重定向：**
-- `ENABLE_DEBUG_TOFILE=1` 时，`qInstallMessageHandler` 将所有 `qDebug/qWarning` 输出到：
+- `ENABLE_DEBUG_TOFILE` 宏控制（当前代码默认为 `1`），`qInstallMessageHandler` 将所有 `qDebug/qWarning` 输出到：
   `<exeDir>/Log/<yyyy-MM-dd>/CetRemind-AppRun.log`
 
 ---
@@ -155,7 +155,7 @@ enum Type {
 |------|------|
 | `m_time` | 原始设定时间（持久化用）|
 | `m_tmpTime` | 实际触发时间（可被「5分钟后提醒」动态修改）|
-| `m_weekIndex` | 星期索引（0=不适用，1-7=周一至周日）|
+| `m_weekIndex` | 星期索引（-1=不适用，有效值来自 weekComboBox 当前选中项）|
 | `m_date` | 指定日期提醒用，非日期模式时为空 |
 | `m_remind` | 触发内容（URL / 提醒文字 / 命令字符串）|
 
@@ -185,18 +185,20 @@ enum Type {
 #### 网络请求流程
 
 ```
-passportLoginAuth()          ← 账号密码登录，获取 Cookie
-  ↓ (Cookie)
-getMonthSignInfo()           ← 拉取当月打卡记录
-getWorkOvertimeDetailList()  ← 拉取加班明细列表
+on_calculateButton_clicked()  ← 用户点击"计算"按钮
   ↓
-doReplyFinished()            ← 统一处理响应
+passportLoginAuth()           ← 账号密码登录，获取 Cookie
+  ↓ (Cookie)
+getMonthSignInfo()            ← 拉取当月打卡记录
+getWorkOvertimeDetailList()   ← 拉取加班明细列表
+  ↓
+doReplyFinished()             ← 统一处理所有网络响应
   → parseMonthSignInfoJSON()
   → parseWorkOvertimeDetailListJSON()
   ↓
 计算每日工时 / 假期类型 / 贡献基数
   ↓
-on_exportButton_clicked()    ← 导出结果
+on_exportButton_clicked()     ← 用户点击"导出"，输出结果
 ```
 
 #### 关键数据结构
@@ -218,16 +220,20 @@ on_exportButton_clicked()    ← 导出结果
 #define VER_MAJOR    1   // 主版本号
 #define VER_MINOR    3   // 次版本号
 #define VER_MICRO    3   // 修订号
+#define PATCH_PACKET "9201"  // 补丁包号(月+日+序号)
 
 // IS_RELEASE_VERSION = 1：正式版，APP_VERSION = "1.3.3"
 // IS_RELEASE_VERSION = 0：补丁版，APP_VERSION = "1.3.3.9201"
 ```
 
 **版本编码规则（`RELEASE_DATE`）：**
-`CXYQK5152.CRMD130.G214` 含义：
+`(CXYQK5152.CRMD130.G214)` 含义：
 - `CXYQK5152`：CetXiyuan Qt Kernel 5.15.2
-- `CRMD130`：CetRemind 版本内部编号 130
-- `G214`：年份字母编码 + 月日
+- `CRMD130`：CetRemind 版本内部编号 130（对应 V1.3.0）
+- `G214`：日期编码（G=2026年, 2=2月, 14经偏移=8日），代表 2026-02-08
+  - 年份字母：A=2020, B=2021, C=2022, D=2023, E=2024, F=2025, G=2026...
+
+> **注意**：`PATCH_PACKET` 补丁包号（月+日+当天序号）会频繁更新，非正式版时才体现在版本号字符串中。
 
 ---
 
@@ -350,8 +356,8 @@ time.setHMS(time.hour(), time.minute(), QTime::currentTime().second(), 0);
 
 ---
 
-**文档生成日期**: 2026-06-23
-**文档版本**: 1.0
+**文档生成日期**: 2026-07-16
+**文档版本**: 1.1
 **适用项目版本**: CetRemind V1.3.3
 
 📄 文档转换 · 笔名 CetXiyuan

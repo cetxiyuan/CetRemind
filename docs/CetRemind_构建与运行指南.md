@@ -10,7 +10,7 @@
 
 | 软件 | 版本要求 | 用途 |
 |------|----------|------|
-| Qt | 5.15.2 或更高 | 框架库 |
+| Qt | 5.15.2 (MinGW 8.1.0, 32位) | 框架库 |
 | 编译器 | MinGW 32-bit / MSVC 2019+ | 代码编译 |
 | CMake | 3.16 或更高 | 构建工具(可选) |
 | Git | 2.0 或更高 | 版本控制 |
@@ -245,9 +245,10 @@ https://jrsoftware.org/isdl.php
 |-----------|------|
 | `CetRemind.exe` | 主程序 |
 | `CetProductWizard.dll` | 自定义依赖库(必须同目录) |
+| `libssl-1_1.dll` / `libcrypto-1_1.dll` | OpenSSL 1.1.1t 运行时（HTTPS 请求需要） |
 | `Qt5Core/Gui/Widgets/Network.dll` | Qt 运行时 |
 | `Settings.ini` | 运行时自动生成，存储提醒规则 |
-| `Log/<yyyy-MM-dd>/CetRemind-AppRun.log` | 运行日志(Debug 构建时生成) |
+| `Log/<yyyy-MM-dd>/CetRemind-AppRun.log` | 运行日志(`ENABLE_DEBUG_TOFILE=1`，当前默认开启) |
 | `platforms/qwindows.dll` | Qt Windows 平台插件 |
 
 ---
@@ -341,8 +342,8 @@ del Settings.ini
 
 ---
 
-**文档生成日期**: 2026-06-23
-**文档版本**: 1.0
+**文档生成日期**: 2026-07-16
+**文档版本**: 1.1
 **适用项目版本**: CetRemind V1.3.3
 
 📄 文档转换 · 笔名 CetXiyuan

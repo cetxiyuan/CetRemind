@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CetRemind_构建与运行指南</title>
+    <title>CetRemind 构建与运行指南</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
@@ -38,6 +38,7 @@
         table th { background: #f6f8fa; font-weight: 600; }
         table td, table th { border: 1px solid #e2e8f0; padding: 10px; text-align: left; }
         table tr:nth-child(even) { background: #f9fafb; }
+        ul, ol { margin: 10px 0; }
         li { margin: 5px 0 5px 30px; }
         hr { border: none; border-top: 1px solid #e2e8f0; margin: 20px 0; }
         .copy-btn { position: fixed; top: 20px; right: 20px; background: #3b82f6; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; z-index: 1000; }
@@ -50,24 +51,24 @@
     <button class="copy-btn" onclick="copyAll()">📋 Copy</button>
     <div id="doc-content">
         <h1>CetRemind 构建与运行指南</h1>
-<br>
-<blockquote>版本：V1.3.3 | 适用平台：Windows 7/10/11 (32位/64位)</blockquote>
-<br>
-<hr>
-<br>
+<blockquote>
+<p>版本：V1.3.3 | 适用平台：Windows 7/10/11 (32位/64位)</p>
+</blockquote>
+<hr />
 <h2>一、环境要求</h2>
-<br>
 <h3>1.1 必需软件</h3>
-<br>
 <table>
+<thead>
 <tr>
 <th>软件</th>
 <th>版本要求</th>
 <th>用途</th>
 </tr>
+</thead>
+<tbody>
 <tr>
 <td>Qt</td>
-<td>5.15.2 或更高</td>
+<td>5.15.2 (MinGW 8.1.0, 32位)</td>
 <td>框架库</td>
 </tr>
 <tr>
@@ -85,31 +86,23 @@
 <td>2.0 或更高</td>
 <td>版本控制</td>
 </tr>
+</tbody>
 </table>
-<br>
 <h3>1.2 Qt 模块依赖</h3>
-<br>
-<pre><code class="language-pro">
-QT += core gui widgets network
-</code></pre>
-<br>
-<hr>
-<br>
+<div class="codehilite"><pre><span></span><code>QT += core gui widgets network
+</code></pre></div>
+
+<hr />
 <h2>二、获取源代码</h2>
-<br>
 <h3>2.1 从 Git 仓库克隆</h3>
-<br>
-<pre><code class="language-bash">
-git clone &lt;仓库地址&gt;
-cd CetRemind
-</code></pre>
-<br>
+<div class="codehilite"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>&lt;仓库地址&gt;
+<span class="nb">cd</span><span class="w"> </span>CetRemind
+</code></pre></div>
+
 <h3>2.2 目录结构</h3>
-<br>
-<pre><code class="language-plaintext">
-CetRemind/
+<div class="codehilite"><pre><span></span><code>CetRemind/
 ├── CetRemind/                  # 源码目录
-│   ├── *.cpp, *.h             # 源文件和头文件
+│   ├── <span class="gs">*.cpp, *</span>.h             # 源文件和头文件
 │   ├── *.ui                   # Qt Designer 界面文件
 │   ├── CetRemind.pro          # qmake 项目文件
 │   ├── CMakeLists.txt         # CMake 项目文件
@@ -117,330 +110,270 @@ CetRemind/
 │       └── CetProductWizard.dll
 ├── CetRemind-Setup/           # 安装包脚本
 └── docs/                      # 文档目录
-</code></pre>
-<br>
-<hr>
-<br>
+</code></pre></div>
+
+<hr />
 <h2>三、依赖安装</h2>
-<br>
 <h3>3.1 Windows</h3>
-<br>
 <h4>安装 Qt</h4>
-<br>
 <p><strong>官方在线安装器</strong>:</p>
-<pre><code class="language-bash">
-# 下载安装器
+<div class="codehilite"><pre><span></span><code><span class="c1"># 下载安装器</span>
 https://www.qt.io/download-qt-installer
 
-# 运行安装器,选择以下组件:
-- Qt 5.15.2
-  - MinGW 8.1.0 32-bit
-  - Qt Creator
-</code></pre>
-<br>
+<span class="c1"># 运行安装器,选择以下组件:</span>
+-<span class="w"> </span>Qt<span class="w"> </span><span class="m">5</span>.15.2
+<span class="w">  </span>-<span class="w"> </span>MinGW<span class="w"> </span><span class="m">8</span>.1.0<span class="w"> </span><span class="m">32</span>-bit
+<span class="w">  </span>-<span class="w"> </span>Qt<span class="w"> </span>Creator
+</code></pre></div>
+
 <h4>配置环境变量</h4>
-<br>
-<pre><code class="language-bash">
-set PATH=C:\Qt\5.15.2\mingw81_32\bin;%PATH%
-set PATH=C:\Qt\Tools\mingw810_32\bin;%PATH%
-</code></pre>
-<br>
+<div class="codehilite"><pre><span></span><code><span class="nb">set</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span>C:<span class="se">\Q</span>t<span class="se">\5</span>.15.2<span class="se">\m</span>ingw81_32<span class="se">\b</span>in<span class="p">;</span>%PATH%
+<span class="nb">set</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span>C:<span class="se">\Q</span>t<span class="se">\T</span>ools<span class="se">\m</span>ingw810_32<span class="se">\b</span>in<span class="p">;</span>%PATH%
+</code></pre></div>
+
 <h4>验证安装</h4>
-<br>
-<pre><code class="language-bash">
-qmake -v
-# 输出: QMake version 3.1
-#       Using Qt version 5.15.2
-</code></pre>
-<br>
-<hr>
-<br>
+<div class="codehilite"><pre><span></span><code>qmake<span class="w"> </span>-v
+<span class="c1"># 输出: QMake version 3.1</span>
+<span class="c1">#       Using Qt version 5.15.2</span>
+</code></pre></div>
+
+<hr />
 <h2>四、构建步骤</h2>
-<br>
 <h3>4.1 方式1: 使用 qmake (推荐)</h3>
-<br>
 <h4>命令行构建</h4>
-<br>
-<pre><code class="language-bash">
-# 进入源代码目录
-cd CetRemind/CetRemind
+<div class="codehilite"><pre><span></span><code><span class="c1"># 进入源代码目录</span>
+<span class="nb">cd</span><span class="w"> </span>CetRemind/CetRemind
 
-# 生成 Makefile
-qmake CetRemind.pro
+<span class="c1"># 生成 Makefile</span>
+qmake<span class="w"> </span>CetRemind.pro
 
-# 编译(Windows MinGW)
+<span class="c1"># 编译(Windows MinGW)</span>
 mingw32-make
 
-# 编译输出
-# CetRemind/release/CetRemind.exe
-</code></pre>
-<br>
+<span class="c1"># 编译输出</span>
+<span class="c1"># CetRemind/release/CetRemind.exe</span>
+</code></pre></div>
+
 <h4>清理构建产物</h4>
-<br>
-<pre><code class="language-bash">
-mingw32-make clean
-mingw32-make distclean
-</code></pre>
-<br>
+<div class="codehilite"><pre><span></span><code>mingw32-make<span class="w"> </span>clean
+mingw32-make<span class="w"> </span>distclean
+</code></pre></div>
+
 <h3>4.2 方式2: 使用 Qt Creator</h3>
-<br>
 <h4>打开项目</h4>
-<br>
-<pre><code class="language-plaintext">
-Qt Creator → 文件 → 打开文件或项目
+<div class="codehilite"><pre><span></span><code>Qt Creator → 文件 → 打开文件或项目
 选择: CetRemind/CetRemind/CetRemind.pro
-</code></pre>
-<br>
+</code></pre></div>
+
 <h4>配置构建套件</h4>
-<br>
-<pre><code class="language-plaintext">
-Qt Creator → 工具 → 选项 → 构建和运行 → Kits
+<div class="codehilite"><pre><span></span><code>Qt Creator → 工具 → 选项 → 构建和运行 → Kits
 选择: Desktop Qt 5.15.2 MinGW 32-bit
-</code></pre>
-<br>
+</code></pre></div>
+
 <h4>构建项目</h4>
-<br>
-<pre><code class="language-plaintext">
-快捷键: Ctrl+B
+<div class="codehilite"><pre><span></span><code>快捷键: Ctrl+B
 或菜单: 构建 → 构建项目 &quot;CetRemind&quot;
-</code></pre>
-<br>
+</code></pre></div>
+
 <h3>4.3 方式3: 使用 CMake</h3>
-<br>
-<pre><code class="language-bash">
-cd CetRemind/CetRemind
-mkdir build
-cd build
+<div class="codehilite"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>CetRemind/CetRemind
+mkdir<span class="w"> </span>build
+<span class="nb">cd</span><span class="w"> </span>build
 
-# 配置项目
-cmake .. -G &quot;MinGW Makefiles&quot; -DCMAKE_PREFIX_PATH=C:/Qt/5.15.2/mingw81_32
+<span class="c1"># 配置项目</span>
+cmake<span class="w"> </span>..<span class="w"> </span>-G<span class="w"> </span><span class="s2">&quot;MinGW Makefiles&quot;</span><span class="w"> </span>-DCMAKE_PREFIX_PATH<span class="o">=</span>C:/Qt/5.15.2/mingw81_32
 
-# 编译
-cmake --build .
+<span class="c1"># 编译</span>
+cmake<span class="w"> </span>--build<span class="w"> </span>.
 
-# 指定构建类型
-cmake --build . --config Release
-</code></pre>
-<br>
-<hr>
-<br>
+<span class="c1"># 指定构建类型</span>
+cmake<span class="w"> </span>--build<span class="w"> </span>.<span class="w"> </span>--config<span class="w"> </span>Release
+</code></pre></div>
+
+<hr />
 <h2>五、运行方式</h2>
-<br>
 <h3>5.1 调试模式运行</h3>
-<br>
 <h4>Qt Creator 中运行</h4>
-<br>
-<pre><code class="language-plaintext">
-快捷键: Ctrl+R
+<div class="codehilite"><pre><span></span><code>快捷键: Ctrl+R
 或菜单: 调试 → 开始调试(F5)
-</code></pre>
-<br>
+</code></pre></div>
+
 <h4>命令行运行</h4>
-<br>
-<pre><code class="language-bash">
-# Windows
-cd CetRemind/debug
+<div class="codehilite"><pre><span></span><code><span class="c1"># Windows</span>
+<span class="nb">cd</span><span class="w"> </span>CetRemind/debug
 CetRemind.exe
-</code></pre>
-<br>
+</code></pre></div>
+
 <h3>5.2 发布模式运行</h3>
-<br>
 <h4>部署依赖库(Windows)</h4>
-<br>
-<pre><code class="language-bash">
-# 创建发布目录
-mkdir CetRemind-Release
-cd CetRemind-Release
+<div class="codehilite"><pre><span></span><code><span class="c1"># 创建发布目录</span>
+mkdir<span class="w"> </span>CetRemind-Release
+<span class="nb">cd</span><span class="w"> </span>CetRemind-Release
 
-# 复制可执行文件
-copy ..\CetRemind\release\CetRemind.exe .
+<span class="c1"># 复制可执行文件</span>
+copy<span class="w"> </span>..<span class="se">\C</span>etRemind<span class="se">\r</span>elease<span class="se">\C</span>etRemind.exe<span class="w"> </span>.
 
-# 复制第三方库
-copy ..\CetRemind\libs\CetProductWizard.dll .
+<span class="c1"># 复制第三方库</span>
+copy<span class="w"> </span>..<span class="se">\C</span>etRemind<span class="se">\l</span>ibs<span class="se">\C</span>etProductWizard.dll<span class="w"> </span>.
 
-# 部署 Qt 依赖
-windeployqt CetRemind.exe
-</code></pre>
-<br>
+<span class="c1"># 部署 Qt 依赖</span>
+windeployqt<span class="w"> </span>CetRemind.exe
+</code></pre></div>
+
 <h4>运行发布版本</h4>
-<br>
-<pre><code class="language-bash">
-cd CetRemind-Release
+<div class="codehilite"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>CetRemind-Release
 CetRemind.exe
-</code></pre>
-<br>
-<hr>
-<br>
+</code></pre></div>
+
+<hr />
 <h2>六、打包安装包(Windows)</h2>
-<br>
 <h3>6.1 使用 Inno Setup</h3>
-<br>
-<pre><code class="language-bash">
-# 1. 安装 Inno Setup
+<div class="codehilite"><pre><span></span><code><span class="c1"># 1. 安装 Inno Setup</span>
 https://jrsoftware.org/isdl.php
 
-# 2. 准备发布文件
-# 将 CetRemind-Release/ 目录中的所有文件复制到指定位置
+<span class="c1"># 2. 准备发布文件</span>
+<span class="c1"># 将 CetRemind-Release/ 目录中的所有文件复制到指定位置</span>
 
-# 3. 编译安装脚本
-&quot;C:\Program Files (x86)\Inno Setup 6\ISCC.exe&quot; CetRemind-Setup\CetRemind.iss
+<span class="c1"># 3. 编译安装脚本</span>
+<span class="s2">&quot;C:\Program Files (x86)\Inno Setup 6\ISCC.exe&quot;</span><span class="w"> </span>CetRemind-Setup<span class="se">\C</span>etRemind.iss
 
-# 4. 生成的安装包
-# CetRemind-Setup\Output\CetRemind-Setup-Release-V1.3.3.exe
-</code></pre>
-<br>
-<hr>
-<br>
+<span class="c1"># 4. 生成的安装包</span>
+<span class="c1"># CetRemind-Setup\Output\CetRemind-Setup-Release-V1.3.3.exe</span>
+</code></pre></div>
+
+<hr />
 <h2>七、用户安装与使用</h2>
-<br>
 <h3>7.1 安装</h3>
-<br>
-<p>1. 双击 <code>CetRemind-Setup-Release-V1.3.3.exe</code> 运行安装程序</p>
-<p>2. 按向导提示完成安装</p>
-<p>3. 安装完成后桌面会生成快捷方式</p>
-<br>
+<ol>
+<li>双击 <code>CetRemind-Setup-Release-V1.3.3.exe</code> 运行安装程序</li>
+<li>按向导提示完成安装</li>
+<li>安装完成后桌面会生成快捷方式</li>
+</ol>
 <h3>7.2 首次启动</h3>
-<br>
+<ul>
 <li>双击桌面快捷方式启动</li>
-<li>软件启动后会**自动注册开机自启动**</li>
+<li>软件启动后会<strong>自动注册开机自启动</strong></li>
 <li>系统托盘会出现 ⭐ 图标</li>
-<br>
+</ul>
 <h3>7.3 防多开</h3>
-<br>
 <p>软件内置单实例保护，已有实例运行时再次启动会弹出警告并退出。</p>
-<br>
-<hr>
-<br>
+<hr />
 <h2>八、运行时文件</h2>
-<br>
 <table>
+<thead>
 <tr>
 <th>文件/目录</th>
 <th>说明</th>
 </tr>
+</thead>
+<tbody>
 <tr>
-<td>`CetRemind.exe`</td>
+<td><code>CetRemind.exe</code></td>
 <td>主程序</td>
 </tr>
 <tr>
-<td>`CetProductWizard.dll`</td>
+<td><code>CetProductWizard.dll</code></td>
 <td>自定义依赖库(必须同目录)</td>
 </tr>
 <tr>
-<td>`Qt5Core/Gui/Widgets/Network.dll`</td>
+<td><code>libssl-1_1.dll</code> / <code>libcrypto-1_1.dll</code></td>
+<td>OpenSSL 1.1.1t 运行时（HTTPS 请求需要）</td>
+</tr>
+<tr>
+<td><code>Qt5Core/Gui/Widgets/Network.dll</code></td>
 <td>Qt 运行时</td>
 </tr>
 <tr>
-<td>`Settings.ini`</td>
+<td><code>Settings.ini</code></td>
 <td>运行时自动生成，存储提醒规则</td>
 </tr>
 <tr>
-<td>`Log/&lt;yyyy-MM-dd&gt;/CetRemind-AppRun.log`</td>
-<td>运行日志(Debug 构建时生成)</td>
+<td><code>Log/&lt;yyyy-MM-dd&gt;/CetRemind-AppRun.log</code></td>
+<td>运行日志(<code>ENABLE_DEBUG_TOFILE=1</code>，当前默认开启)</td>
 </tr>
 <tr>
-<td>`platforms/qwindows.dll`</td>
+<td><code>platforms/qwindows.dll</code></td>
 <td>Qt Windows 平台插件</td>
 </tr>
+</tbody>
 </table>
-<br>
-<hr>
-<br>
+<hr />
 <h2>九、常见问题</h2>
-<br>
 <h3>问题1: 找不到 Qt 库</h3>
-<br>
 <p><strong>错误信息</strong>:</p>
-<pre><code class="language-plaintext">
-Project ERROR: Unknown module(s) in QT: widgets network
-</code></pre>
-<br>
-<p><strong>解决方法</strong>:</p>
-<pre><code class="language-bash">
-# 方法1: 设置环境变量
-set QTDIR=C:\Qt\5.15.2\mingw81_32
-set PATH=%QTDIR%\bin;%PATH%
+<div class="codehilite"><pre><span></span><code>Project ERROR: Unknown module(s) in QT: widgets network
+</code></pre></div>
 
-# 方法2: 使用完整路径的 qmake
-C:\Qt\5.15.2\mingw81_32\bin\qmake CetRemind.pro
-</code></pre>
-<br>
+<p><strong>解决方法</strong>:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 方法1: 设置环境变量</span>
+<span class="nb">set</span><span class="w"> </span><span class="nv">QTDIR</span><span class="o">=</span>C:<span class="se">\Q</span>t<span class="se">\5</span>.15.2<span class="se">\m</span>ingw81_32
+<span class="nb">set</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span>%QTDIR%<span class="se">\b</span>in<span class="p">;</span>%PATH%
+
+<span class="c1"># 方法2: 使用完整路径的 qmake</span>
+C:<span class="se">\Q</span>t<span class="se">\5</span>.15.2<span class="se">\m</span>ingw81_32<span class="se">\b</span>in<span class="se">\q</span>make<span class="w"> </span>CetRemind.pro
+</code></pre></div>
+
 <h3>问题2: 编译错误 - 找不到 CetProductWizard.dll</h3>
-<br>
 <p><strong>错误信息</strong>:</p>
-<pre><code class="language-plaintext">
-cannot find -lCetProductWizard
-</code></pre>
-<br>
+<div class="codehilite"><pre><span></span><code>cannot find -lCetProductWizard
+</code></pre></div>
+
 <p><strong>解决方法</strong>:</p>
-<pre><code class="language-bash">
-# 确认 libs/ 目录存在并包含 DLL
-ls CetRemind/libs/CetProductWizard.dll
-</code></pre>
-<br>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 确认 libs/ 目录存在并包含 DLL</span>
+ls<span class="w"> </span>CetRemind/libs/CetProductWizard.dll
+</code></pre></div>
+
 <h3>问题3: 运行时缺少 DLL</h3>
-<br>
 <p><strong>错误信息</strong>:</p>
-<pre><code class="language-plaintext">
-无法启动此程序,因为计算机中丢失 Qt5Core.dll
-</code></pre>
-<br>
+<div class="codehilite"><pre><span></span><code>无法启动此程序,因为计算机中丢失 Qt5Core.dll
+</code></pre></div>
+
 <p><strong>解决方法</strong>:</p>
-<pre><code class="language-bash">
-# 方法1: 添加 Qt bin 目录到 PATH
-set PATH=C:\Qt\5.15.2\mingw81_32\bin;%PATH%
+<div class="codehilite"><pre><span></span><code><span class="c1"># 方法1: 添加 Qt bin 目录到 PATH</span>
+<span class="nb">set</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span>C:<span class="se">\Q</span>t<span class="se">\5</span>.15.2<span class="se">\m</span>ingw81_32<span class="se">\b</span>in<span class="p">;</span>%PATH%
 
-# 方法2: 使用 windeployqt 部署依赖
-windeployqt CetRemind.exe
+<span class="c1"># 方法2: 使用 windeployqt 部署依赖</span>
+windeployqt<span class="w"> </span>CetRemind.exe
 
-# 方法3: 手动复制 DLL
-copy C:\Qt\5.15.2\mingw81_32\bin\Qt5Core.dll .
-copy C:\Qt\5.15.2\mingw81_32\bin\Qt5Gui.dll .
-copy C:\Qt\5.15.2\mingw81_32\bin\Qt5Widgets.dll .
-copy C:\Qt\5.15.2\mingw81_32\bin\Qt5Network.dll .
-</code></pre>
-<br>
+<span class="c1"># 方法3: 手动复制 DLL</span>
+copy<span class="w"> </span>C:<span class="se">\Q</span>t<span class="se">\5</span>.15.2<span class="se">\m</span>ingw81_32<span class="se">\b</span>in<span class="se">\Q</span>t5Core.dll<span class="w"> </span>.
+copy<span class="w"> </span>C:<span class="se">\Q</span>t<span class="se">\5</span>.15.2<span class="se">\m</span>ingw81_32<span class="se">\b</span>in<span class="se">\Q</span>t5Gui.dll<span class="w"> </span>.
+copy<span class="w"> </span>C:<span class="se">\Q</span>t<span class="se">\5</span>.15.2<span class="se">\m</span>ingw81_32<span class="se">\b</span>in<span class="se">\Q</span>t5Widgets.dll<span class="w"> </span>.
+copy<span class="w"> </span>C:<span class="se">\Q</span>t<span class="se">\5</span>.15.2<span class="se">\m</span>ingw81_32<span class="se">\b</span>in<span class="se">\Q</span>t5Network.dll<span class="w"> </span>.
+</code></pre></div>
+
 <h3>问题4: 单实例检测失败</h3>
-<br>
 <p><strong>错误信息</strong>:</p>
-<pre><code class="language-plaintext">
-CetRemind: The program already has an instance running!
-</code></pre>
-<br>
+<div class="codehilite"><pre><span></span><code>CetRemind: The program already has an instance running!
+</code></pre></div>
+
 <p><strong>解决方法</strong>:</p>
-<pre><code class="language-bash">
-# 方法1: 关闭已运行的实例
-# 右键系统托盘图标 → 退出
+<div class="codehilite"><pre><span></span><code><span class="c1"># 方法1: 关闭已运行的实例</span>
+<span class="c1"># 右键系统托盘图标 → 退出</span>
 
-# 方法2: 任务管理器强制结束
-# Ctrl+Shift+Esc → 详细信息 → 结束 CetRemind.exe
+<span class="c1"># 方法2: 任务管理器强制结束</span>
+<span class="c1"># Ctrl+Shift+Esc → 详细信息 → 结束 CetRemind.exe</span>
 
-# 方法3: 重启计算机
-</code></pre>
-<br>
+<span class="c1"># 方法3: 重启计算机</span>
+</code></pre></div>
+
 <h3>问题5: Settings.ini 配置文件损坏</h3>
-<br>
 <p><strong>症状</strong>: 启动后提醒列表为空</p>
-<br>
 <p><strong>解决方法</strong>:</p>
-<pre><code class="language-bash">
-# 1. 备份现有配置
-copy Settings.ini Settings.ini.bak
+<div class="codehilite"><pre><span></span><code><span class="c1"># 1. 备份现有配置</span>
+copy<span class="w"> </span>Settings.ini<span class="w"> </span>Settings.ini.bak
 
-# 2. 手动修复或删除
-del Settings.ini
+<span class="c1"># 2. 手动修复或删除</span>
+del<span class="w"> </span>Settings.ini
 
-# 3. 重启程序,重新添加提醒
-</code></pre>
-<br>
-<hr>
-<br>
-<p><strong>文档生成日期</strong>: 2026-06-23</p>
-<p><strong>文档版本</strong>: 1.0</p>
-<p><strong>适用项目版本</strong>: CetRemind V1.3.3</p>
-<br>
+<span class="c1"># 3. 重启程序,重新添加提醒</span>
+</code></pre></div>
+
+<hr />
+<p><strong>文档生成日期</strong>: 2026-07-16<br />
+<strong>文档版本</strong>: 1.1<br />
+<strong>适用项目版本</strong>: CetRemind V1.3.3</p>
 <p>📄 文档转换 · 笔名 CetXiyuan</p>
-<br>
     </div>
     <div class="toast" id="toast">✅ 已复制全文</div>
     <script>

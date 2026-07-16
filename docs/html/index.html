@@ -4,348 +4,417 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CetRemind 技术文档中心</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/ini.min.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
             line-height: 1.8;
             color: #1e2a3e;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
+            background: #fafafa;
         }
-        .container {
-            max-width: 1200px;
+        #doc-content {
+            max-width: 1000px;
             margin: 0 auto;
+            padding: 40px 20px;
             background: #ffffff;
-            border-radius: 12px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         }
-        .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 40px;
-            text-align: center;
-        }
-        .header h1 {
-            font-size: 2.5em;
-            margin-bottom: 10px;
-        }
-        .header p {
-            font-size: 1.1em;
-            opacity: 0.9;
-        }
-        .content {
-            padding: 40px;
-        }
-        .doc-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 20px;
-            margin: 30px 0;
-        }
-        .doc-card {
-            background: #f8f9fa;
-            border-radius: 8px;
-            padding: 25px;
-            border-left: 4px solid #667eea;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-        .doc-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 20px rgba(102,126,234,0.2);
-        }
-        .doc-card h3 {
-            color: #667eea;
-            margin-bottom: 10px;
-            font-size: 1.4em;
-        }
-        .doc-card p {
-            color: #64748b;
-            margin-bottom: 15px;
-            font-size: 0.95em;
-        }
-        .doc-links {
-            display: flex;
-            gap: 10px;
-        }
-        .doc-links a {
-            flex: 1;
-            padding: 8px 15px;
-            text-align: center;
-            border-radius: 5px;
-            text-decoration: none;
-            font-size: 0.9em;
-            transition: all 0.2s;
-        }
-        .md-link {
-            background: #e0e7ff;
-            color: #4c1d95;
-        }
-        .md-link:hover {
-            background: #c7d2fe;
-        }
-        .html-link {
-            background: #667eea;
-            color: white;
-        }
-        .html-link:hover {
-            background: #5568d3;
-        }
-        h2 {
-            color: #1e2a3e;
-            margin: 30px 0 15px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid #e2e8f0;
-        }
-        .quick-start {
-            background: #fef3c7;
-            border-left: 4px solid #f59e0b;
-            padding: 20px;
-            border-radius: 8px;
-            margin: 20px 0;
-        }
-        .quick-start h3 {
-            color: #92400e;
-            margin-bottom: 10px;
-        }
-        .quick-start ol {
-            margin-left: 20px;
-        }
-        .quick-start li {
-            margin: 8px 0;
-        }
-        .quick-start a {
-            color: #b45309;
-            text-decoration: none;
-            border-bottom: 1px dotted #b45309;
-        }
-        .quick-start a:hover {
-            color: #92400e;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 15px 0;
-            font-size: 0.95em;
-        }
-        table th {
-            background: #f1f5f9;
-            font-weight: 600;
-            text-align: left;
-        }
-        table td, table th {
-            border: 1px solid #e2e8f0;
-            padding: 12px;
-        }
-        table tr:nth-child(even) {
-            background: #f9fafb;
-        }
-        table a {
-            color: #667eea;
-            text-decoration: none;
-        }
-        table a:hover {
-            text-decoration: underline;
-        }
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 15px;
-            margin: 20px 0;
-        }
-        .stat-card {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 20px;
-            border-radius: 8px;
-            text-align: center;
-        }
-        .stat-value {
-            font-size: 2em;
-            font-weight: bold;
-            margin-bottom: 5px;
-        }
-        .stat-label {
-            font-size: 0.9em;
-            opacity: 0.9;
-        }
-        .footer {
-            background: #f8f9fa;
-            padding: 20px;
-            text-align: center;
-            color: #64748b;
-            border-top: 1px solid #e2e8f0;
-        }
-        code {
-            background: #f1f5f9;
-            padding: 2px 6px;
-            border-radius: 3px;
-            font-family: 'Consolas', monospace;
-            font-size: 0.9em;
-            color: #c7254e;
-        }
+        h1 { font-size: 2.5em; margin: 30px 0 20px; color: #1e2a3e; border-bottom: 3px solid #3b82f6; padding-bottom: 10px; }
+        h2 { font-size: 2em; margin: 25px 0 15px; color: #1e2a3e; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+        h3 { font-size: 1.5em; margin: 20px 0 10px; color: #3b3f46; }
+        h4 { font-size: 1.2em; margin: 15px 0 8px; color: #3b3f46; }
+        h5 { font-size: 1em; margin: 12px 0 6px; color: #3b3f46; font-weight: 600; }
+        p { margin: 10px 0; }
+        blockquote { background: #f6f8fa; border-left: 4px solid #3b82f6; padding: 10px 15px; margin: 15px 0; color: #64748b; }
+        code:not(pre code) { background: #f0f4f8 !important; color: #c7254e !important; padding: 2px 6px; border-radius: 3px; font-family: Consolas, monospace; font-size: 0.9em; }
+        pre { background: #282c34; border-radius: 6px; padding: 15px; overflow-x: auto; margin: 15px 0; position: relative; }
+        pre code { color: #abb2bf; font-family: Consolas, monospace; font-size: 0.9em; line-height: 1.5; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 0.95em; }
+        table th { background: #f6f8fa; font-weight: 600; }
+        table td, table th { border: 1px solid #e2e8f0; padding: 10px; text-align: left; }
+        table tr:nth-child(even) { background: #f9fafb; }
+        ul, ol { margin: 10px 0; }
+        li { margin: 5px 0 5px 30px; }
+        hr { border: none; border-top: 1px solid #e2e8f0; margin: 20px 0; }
+        .copy-btn { position: fixed; top: 20px; right: 20px; background: #3b82f6; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; z-index: 1000; }
+        .copy-btn:hover { background: #2563eb; }
+        .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #10b981; color: white; padding: 12px 24px; border-radius: 6px; display: none; z-index: 1001; }
+        footer { text-align: center; margin-top: 40px; padding: 20px 0; color: #64748b; border-top: 1px solid #e2e8f0; }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>📚 CetRemind 技术文档中心</h1>
-            <p>版本：V1.3.3 | 最后更新：2026-06-23</p>
-        </div>
+    <button class="copy-btn" onclick="copyAll()">📋 Copy</button>
+    <div id="doc-content">
+        <h1>CetRemind 技术文档中心</h1>
+<blockquote>
+<p>版本：V1.3.3 | 最后更新：2026-07-16</p>
+</blockquote>
+<hr />
+<h2>📚 文档导航</h2>
+<h3>核心技术文档</h3>
+<table>
+<thead>
+<tr>
+<th>文档</th>
+<th>说明</th>
+<th>Markdown</th>
+<th>HTML</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🏗️ <strong>架构设计</strong></td>
+<td>项目架构、模块设计、核心类详解</td>
+<td><a href="CetRemind_架构设计.md">查看</a></td>
+<td><a href="html/CetRemind_架构设计.html">查看</a></td>
+</tr>
+<tr>
+<td>📖 <strong>API参考</strong></td>
+<td>完整API文档、类方法、枚举定义</td>
+<td><a href="CetRemind_API参考.md">查看</a></td>
+<td><a href="html/CetRemind_API参考.html">查看</a></td>
+</tr>
+<tr>
+<td>🔨 <strong>构建与运行指南</strong></td>
+<td>环境配置、编译构建、安装部署</td>
+<td><a href="CetRemind_构建与运行指南.md">查看</a></td>
+<td><a href="html/CetRemind_构建与运行指南.html">查看</a></td>
+</tr>
+<tr>
+<td>🛠️ <strong>维护者指南</strong></td>
+<td>代码规范、测试流程、发布管理</td>
+<td><a href="CetRemind_维护者指南.md">查看</a></td>
+<td><a href="html/CetRemind_维护者指南.html">查看</a></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>🎯 快速开始</h2>
+<h3>新手入门路径</h3>
+<ol>
+<li><strong>了解项目</strong> → <a href="CetRemind_架构设计.md">架构设计</a> 第一章：项目概述</li>
+<li><strong>搭建环境</strong> → <a href="CetRemind_构建与运行指南.md">构建与运行指南</a> 第一章：环境要求</li>
+<li><strong>编译运行</strong> → <a href="CetRemind_构建与运行指南.md">构建与运行指南</a> 第四章：构建步骤</li>
+<li><strong>理解代码</strong> → <a href="CetRemind_架构设计.md">架构设计</a> 第三章：模块划分与职责</li>
+<li><strong>查阅API</strong> → <a href="CetRemind_API参考.md">API参考</a></li>
+</ol>
+<h3>开发者路径</h3>
+<ol>
+<li><strong>代码规范</strong> → <a href="CetRemind_维护者指南.md">维护者指南</a> 第一章：代码风格规范</li>
+<li><strong>Git工作流</strong> → <a href="CetRemind_维护者指南.md">维护者指南</a> 第二章：版本控制工作流</li>
+<li><strong>核心API</strong> → <a href="CetRemind_API参考.md">API参考</a> 第二章：核心类API</li>
+<li><strong>修改示例</strong> → <a href="CetRemind_维护者指南.md">维护者指南</a> 第六章：常见修改场景</li>
+<li><strong>发布流程</strong> → <a href="CetRemind_维护者指南.md">维护者指南</a> 第五章：发布流程</li>
+</ol>
+<hr />
+<h2>📋 文档内容概览</h2>
+<h3>🏗️ 架构设计 (363行)</h3>
+<pre><code class="language-plaintext">一、项目概述
+  - 核心特性
 
-        <div class="content">
-            <h2>📖 核心技术文档</h2>
-            <div class="doc-grid">
-                <div class="doc-card">
-                    <h3>🏗️ 架构设计</h3>
-                    <p>项目架构、模块设计、核心类详解、设计决策</p>
-                    <div class="doc-links">
-                        <a href="../CetRemind_架构设计.md" class="md-link">Markdown</a>
-                        <a href="CetRemind_架构设计.html" class="html-link">HTML</a>
-                    </div>
-                </div>
+二、整体架构
+  - ASCII架构图
 
-                <div class="doc-card">
-                    <h3>📖 API参考</h3>
-                    <p>完整API文档、类方法、枚举定义、私有成员</p>
-                    <div class="doc-links">
-                        <a href="../CetRemind_API参考.md" class="md-link">Markdown</a>
-                        <a href="CetRemind_API参考.html" class="html-link">HTML</a>
-                    </div>
-                </div>
+三、模块划分与职责
+  - 入口模块 (main.cpp)
+  - 主窗口模块 (MainWindow)
+  - 提醒数据模型 (RemindItem)
+  - 提醒对话框 (RemindDialog)
+  - 贡献统计模块 (ContributionDialog)
+  - 版本管理 (version.h)
 
-                <div class="doc-card">
-                    <h3>🔨 构建与运行指南</h3>
-                    <p>环境配置、编译构建、安装部署、常见问题</p>
-                    <div class="doc-links">
-                        <a href="../CetRemind_构建与运行指南.md" class="md-link">Markdown</a>
-                        <a href="CetRemind_构建与运行指南.html" class="html-link">HTML</a>
-                    </div>
-                </div>
+四、目录结构
 
-                <div class="doc-card">
-                    <h3>🛠️ 维护者指南</h3>
-                    <p>代码规范、测试流程、发布管理、修改场景</p>
-                    <div class="doc-links">
-                        <a href="../CetRemind_维护者指南.md" class="md-link">Markdown</a>
-                        <a href="CetRemind_维护者指南.html" class="html-link">HTML</a>
-                    </div>
-                </div>
-            </div>
+五、数据持久化格式
+  - Settings.ini 配置示例
 
-            <h2>🎯 快速开始</h2>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-                <div class="quick-start">
-                    <h3>新手入门路径</h3>
-                    <ol>
-                        <li><a href="CetRemind_架构设计.html">了解项目</a> - 项目概述</li>
-                        <li><a href="CetRemind_构建与运行指南.html">搭建环境</a> - 环境要求</li>
-                        <li><a href="CetRemind_构建与运行指南.html">编译运行</a> - 构建步骤</li>
-                        <li><a href="CetRemind_架构设计.html">理解代码</a> - 模块划分</li>
-                        <li><a href="CetRemind_API参考.html">查阅API</a> - 核心类API</li>
-                    </ol>
-                </div>
+六、模块依赖关系
 
-                <div class="quick-start" style="background: #dbeafe; border-left-color: #3b82f6;">
-                    <h3 style="color: #1e40af;">开发者路径</h3>
-                    <ol>
-                        <li><a href="CetRemind_维护者指南.html" style="color: #1d4ed8; border-bottom-color: #1d4ed8;">代码规范</a> - 代码风格规范</li>
-                        <li><a href="CetRemind_维护者指南.html" style="color: #1d4ed8; border-bottom-color: #1d4ed8;">Git工作流</a> - 版本控制工作流</li>
-                        <li><a href="CetRemind_API参考.html" style="color: #1d4ed8; border-bottom-color: #1d4ed8;">核心API</a> - 核心类API</li>
-                        <li><a href="CetRemind_维护者指南.html" style="color: #1d4ed8; border-bottom-color: #1d4ed8;">修改示例</a> - 常见修改场景</li>
-                        <li><a href="CetRemind_维护者指南.html" style="color: #1d4ed8; border-bottom-color: #1d4ed8;">发布流程</a> - 发布流程</li>
-                    </ol>
-                </div>
-            </div>
+七、设计决策与取舍
+  - 3个关键设计决策
 
-            <h2>🔍 常见问题索引</h2>
-            <table>
-                <tr>
-                    <th>问题</th>
-                    <th>文档位置</th>
-                </tr>
-                <tr>
-                    <td>如何搭建开发环境？</td>
-                    <td><a href="CetRemind_构建与运行指南.html">构建与运行指南</a> - 第一章、第三章</td>
-                </tr>
-                <tr>
-                    <td>如何编译项目？</td>
-                    <td><a href="CetRemind_构建与运行指南.html">构建与运行指南</a> - 第四章</td>
-                </tr>
-                <tr>
-                    <td>找不到Qt库怎么办？</td>
-                    <td><a href="CetRemind_构建与运行指南.html">构建与运行指南</a> - 第九章问题1</td>
-                </tr>
-                <tr>
-                    <td>运行时缺少DLL？</td>
-                    <td><a href="CetRemind_构建与运行指南.html">构建与运行指南</a> - 第九章问题3</td>
-                </tr>
-                <tr>
-                    <td>如何添加新的提醒类型？</td>
-                    <td><a href="CetRemind_维护者指南.html">维护者指南</a> - 第六章场景1</td>
-                </tr>
-                <tr>
-                    <td>如何修改代码风格？</td>
-                    <td><a href="CetRemind_维护者指南.html">维护者指南</a> - 第一章</td>
-                </tr>
-                <tr>
-                    <td>如何发布新版本？</td>
-                    <td><a href="CetRemind_维护者指南.html">维护者指南</a> - 第五章</td>
-                </tr>
-                <tr>
-                    <td>MainWindow有哪些方法？</td>
-                    <td><a href="CetRemind_API参考.html">API参考</a> - 第二章2.1节</td>
-                </tr>
-                <tr>
-                    <td>配置文件格式是什么？</td>
-                    <td><a href="CetRemind_架构设计.html">架构设计</a> - 第五章</td>
-                </tr>
-                <tr>
-                    <td>项目依赖哪些库？</td>
-                    <td><a href="CetRemind_架构设计.html">架构设计</a> - 第六章</td>
-                </tr>
-            </table>
+八、扩展点
+  - 5个扩展方向
+</code></pre>
+<h3>📖 API参考 (359行)</h3>
+<pre><code class="language-plaintext">一、命名空间与全局函数
+  - setApplicationStartup
+  - customMessageHandler
 
-            <h2>📊 文档统计</h2>
-            <div class="stats">
-                <div class="stat-card">
-                    <div class="stat-value">4</div>
-                    <div class="stat-label">技术文档</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-value">1,397</div>
-                    <div class="stat-label">总行数</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-value">50+</div>
-                    <div class="stat-label">代码示例</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-value">40+</div>
-                    <div class="stat-label">表格数</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-value">28</div>
-                    <div class="stat-label">章节数</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-value">100KB</div>
-                    <div class="stat-label">总大小</div>
-                </div>
-            </div>
+二、核心类API
+  - MainWindow
+    - 公有方法、保护方法、私有槽方法
+    - 私有方法、私有成员
+  - RemindItem
+    - 枚举类型 (Kind, Type)
+    - 构造函数、属性访问方法
+    - 私有成员
+  - RemindDialog
+    - 公有方法、私有槽方法
+  - ContributionDialog
+    - 公有方法、私有槽方法、私有方法
+    - 私有成员、contributionInfo结构体
 
-            <h2>📝 更新文档</h2>
-            <p>修改 Markdown 文件后，运行以下命令重新生成 HTML：</p>
-            <pre style="background: #f1f5f9; padding: 15px; border-radius: 5px; overflow-x: auto;"><code>cd docs
-python3 generate_4docs_html.py</code></pre>
-        </div>
+三、version.h 宏定义
+  - 版本号宏（含 PATCH_PACKET）
+  - 产品信息宏
+</code></pre>
+<h3>🔨 构建与运行指南 (349行)</h3>
+<pre><code class="language-plaintext">一、环境要求
+  - 必需软件
+  - Qt模块依赖
 
-        <div class="footer">
-            <p><strong>文档中心维护</strong>: CetXiyuan | <strong>技术支持</strong>: https://www.cetxiyuan.com/</p>
-            <p style="margin-top: 10px;">📄 文档转换 · 笔名 CetXiyuan</p>
-        </div>
+二、获取源代码
+  - Git克隆
+  - 目录结构
+
+三、依赖安装
+  - Windows环境配置
+
+四、构建步骤
+  - qmake方式 (推荐)
+  - Qt Creator方式
+  - CMake方式
+
+五、运行方式
+  - 调试模式
+  - 发布模式
+
+六、打包安装包
+  - Inno Setup打包
+
+七、用户安装与使用
+  - 安装步骤
+  - 首次启动
+  - 防多开机制
+
+八、运行时文件（含 OpenSSL 依赖）
+
+九、常见问题
+  - 5个典型问题及解决方案
+</code></pre>
+<h3>🛠️ 维护者指南 (388行)</h3>
+<pre><code class="language-plaintext">一、代码风格规范
+  - 命名规则
+  - 缩进与格式
+  - 注释风格
+
+二、版本控制工作流
+  - 分支策略
+  - Commit消息格式
+  - 常用Git命令
+
+三、测试方法
+  - 功能测试清单 (5个模块)
+
+四、调试技巧
+  - qDebug输出
+  - 日志位置
+  - Qt Creator调试器
+
+五、发布流程
+  - 7个步骤详解
+
+六、常见修改场景
+  - 场景1: 增加新的提醒类型
+  - 场景2: 增加新的动作类型
+  - 场景3: 修改触发精度
+  - 场景4: 修改倒计时时长
+</code></pre>
+<hr />
+<h2>🔍 快速查找</h2>
+<h3>常见问题索引</h3>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>文档位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>如何搭建开发环境？</td>
+<td><a href="CetRemind_构建与运行指南.md">构建与运行指南</a> - 第一章、第三章</td>
+</tr>
+<tr>
+<td>如何编译项目？</td>
+<td><a href="CetRemind_构建与运行指南.md">构建与运行指南</a> - 第四章</td>
+</tr>
+<tr>
+<td>找不到Qt库怎么办？</td>
+<td><a href="CetRemind_构建与运行指南.md">构建与运行指南</a> - 第九章问题1</td>
+</tr>
+<tr>
+<td>运行时缺少DLL？</td>
+<td><a href="CetRemind_构建与运行指南.md">构建与运行指南</a> - 第九章问题3</td>
+</tr>
+<tr>
+<td>如何添加新的提醒类型？</td>
+<td><a href="CetRemind_维护者指南.md">维护者指南</a> - 第六章场景1</td>
+</tr>
+<tr>
+<td>如何修改代码风格？</td>
+<td><a href="CetRemind_维护者指南.md">维护者指南</a> - 第一章</td>
+</tr>
+<tr>
+<td>如何发布新版本？</td>
+<td><a href="CetRemind_维护者指南.md">维护者指南</a> - 第五章</td>
+</tr>
+<tr>
+<td>MainWindow有哪些方法？</td>
+<td><a href="CetRemind_API参考.md">API参考</a> - 第二章2.1节</td>
+</tr>
+<tr>
+<td>配置文件格式是什么？</td>
+<td><a href="CetRemind_架构设计.md">架构设计</a> - 第五章</td>
+</tr>
+<tr>
+<td>项目依赖哪些库？</td>
+<td><a href="CetRemind_架构设计.md">架构设计</a> - 第六章</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>📊 文档统计</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>总文档数</td>
+<td>4个</td>
+</tr>
+<tr>
+<td>总行数</td>
+<td>1,459行</td>
+</tr>
+<tr>
+<td>Markdown总大小</td>
+<td>~37KB</td>
+</tr>
+<tr>
+<td>HTML总大小</td>
+<td>~70KB</td>
+</tr>
+<tr>
+<td>代码示例数</td>
+<td>50+</td>
+</tr>
+<tr>
+<td>表格数</td>
+<td>40+</td>
+</tr>
+<tr>
+<td>章节数</td>
+<td>28章</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>🔄 文档更新记录</h2>
+<table>
+<thead>
+<tr>
+<th>版本</th>
+<th>日期</th>
+<th>更新内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.0</td>
+<td>2026-06-23</td>
+<td>初始版本发布</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>- 完整的4个技术文档</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>- 深度审核与修复</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>- HTML版本生成</td>
+</tr>
+<tr>
+<td>1.1</td>
+<td>2026-07-16</td>
+<td>基于最新源码同步更新</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>- API参考：补充缺失的槽方法和成员</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>- 架构设计：完善版本编码说明</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>- 构建指南：新增 OpenSSL 依赖说明</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>- 所有文档日期和版本号更新</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>📝 文档维护</h2>
+<h3>更新文档</h3>
+<p>修改 Markdown 文件后，运行以下命令重新生成 HTML：</p>
+<pre><code class="language-bash">cd docs
+python3 generate_4docs_html.py
+</code></pre>
+<h3>文档规范</h3>
+<p>所有文档遵循以下规范：<br />
+- 版本信息头部（&gt; 版本：V1.3.3 | ...）<br />
+- 章节编号（一、二、三...）<br />
+- 代码块语言标注<br />
+- 表格格式统一<br />
+- 页脚标注</p>
+<hr />
+<h2>🤝 贡献指南</h2>
+<p>如需更新文档，请：</p>
+<ol>
+<li>修改对应的 Markdown 文件</li>
+<li>确保格式符合规范</li>
+<li>运行 <code>generate_4docs_html.py</code> 生成 HTML</li>
+<li>提交 Git 时包含 <code>.md</code> 和 <code>.html</code> 文件</li>
+</ol>
+<hr />
+<p><strong>文档中心维护</strong>: CetXiyuan<br />
+<strong>技术支持</strong>: https://www.cetxiyuan.com/</p>
+<p>📄 文档转换 · 笔名 CetXiyuan</p>
     </div>
+    <div class="toast" id="toast">✅ 已复制全文</div>
+    <script>
+        hljs.highlightAll();
+        function copyAll() {
+            navigator.clipboard.writeText(document.getElementById('doc-content').innerText).then(() => {
+                const toast = document.getElementById('toast');
+                toast.style.display = 'block';
+                setTimeout(() => toast.style.display = 'none', 2000);
+            });
+        }
+    </script>
 </body>
 </html>

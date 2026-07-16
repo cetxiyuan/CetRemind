@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CetRemind_API参考</title>
+    <title>CetRemind API参考</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
@@ -38,6 +38,7 @@
         table th { background: #f6f8fa; font-weight: 600; }
         table td, table th { border: 1px solid #e2e8f0; padding: 10px; text-align: left; }
         table tr:nth-child(even) { background: #f9fafb; }
+        ul, ol { margin: 10px 0; }
         li { margin: 5px 0 5px 30px; }
         hr { border: none; border-top: 1px solid #e2e8f0; margin: 20px 0; }
         .copy-btn { position: fixed; top: 20px; right: 20px; background: #3b82f6; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; z-index: 1000; }
@@ -50,452 +51,492 @@
     <button class="copy-btn" onclick="copyAll()">📋 Copy</button>
     <div id="doc-content">
         <h1>CetRemind API参考</h1>
-<br>
-<blockquote>版本：V1.3.3 | 技术栈：Qt5.15.2 + C++11 | 平台：Windows</blockquote>
-<br>
-<hr>
-<br>
+<blockquote>
+<p>版本：V1.3.3 | 技术栈：Qt5.15.2 + C++11 | 平台：Windows</p>
+</blockquote>
+<hr />
 <h2>一、命名空间与全局函数</h2>
-<br>
 <h3>1.1 main.cpp 全局函数</h3>
-<br>
 <h4>setApplicationStartup</h4>
-<pre><code class="language-cpp">
-static void setApplicationStartup(bool isAutoStart)
-</code></pre>
+<div class="codehilite"><pre><span></span><code><span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">setApplicationStartup</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="n">isAutoStart</span><span class="p">)</span>
+</code></pre></div>
+
 <p><strong>用途</strong>: 设置应用程序开机自启动(修改 Windows 注册表)。</p>
-<br>
-<p><strong>参数</strong>:</p>
-<li><code>isAutoStart</code>: true=设置自启动,false=取消自启动</li>
-<br>
-<p><strong>实现原理</strong>:</p>
-<li>读写注册表路径: <code>HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run</code></li>
-<li>Key 名称为应用程序名称(<code>QApplication::applicationName()</code>)</li>
-<li>Value 为可执行文件完整路径(<code>QApplication::applicationFilePath()</code>)</li>
-<br>
+<p><strong>参数</strong>:<br />
+- <code>isAutoStart</code>: true=设置自启动,false=取消自启动</p>
+<p><strong>实现原理</strong>:<br />
+- 读写注册表路径: <code>HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run</code><br />
+- Key 名称为应用程序名称(<code>QApplication::applicationName()</code>)<br />
+- Value 为可执行文件完整路径(<code>QApplication::applicationFilePath()</code>)</p>
 <h4>customMessageHandler</h4>
-<pre><code class="language-cpp">
-static void customMessageHandler(QtMsgType type,
-    const QMessageLogContext &amp;ctx, const QString &amp;msg)
-</code></pre>
+<div class="codehilite"><pre><span></span><code><span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">customMessageHandler</span><span class="p">(</span><span class="n">QtMsgType</span><span class="w"> </span><span class="n">type</span><span class="p">,</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">QMessageLogContext</span><span class="w"> </span><span class="o">&amp;</span><span class="n">ctx</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">msg</span><span class="p">)</span>
+</code></pre></div>
+
 <p><strong>用途</strong>: 自定义 qDebug 输出处理器,将日志重定向到文件。</p>
-<br>
-<p><strong>参数</strong>:</p>
-<li><code>type</code>: 日志类型(Debug/Info/Warning/Critical/Fatal)</li>
-<li><code>ctx</code>: 日志上下文(文件名、行号、函数名)</li>
-<li><code>msg</code>: 日志消息内容</li>
-<br>
+<p><strong>参数</strong>:<br />
+- <code>type</code>: 日志类型(Debug/Info/Warning/Critical/Fatal)<br />
+- <code>ctx</code>: 日志上下文(文件名、行号、函数名)<br />
+- <code>msg</code>: 日志消息内容</p>
 <p><strong>输出格式</strong>:</p>
-<pre><code class="language-plaintext">
-[(PID:1234)(12:34:56.789)(file.cpp:123)(functionName Debug) ] Log message
-</code></pre>
-<br>
+<div class="codehilite"><pre><span></span><code>[(PID:1234)(12:34:56.789)(file.cpp:123)(functionName Debug) ] Log message
+</code></pre></div>
+
 <p><strong>输出路径</strong>: <code>&lt;exeDir&gt;/Log/&lt;yyyy-MM-dd&gt;/CetRemind-AppRun.log</code></p>
-<br>
-<hr>
-<br>
+<hr />
 <h2>二、核心类API</h2>
-<br>
 <h3>2.1 MainWindow</h3>
-<br>
-<pre><code class="language-cpp">
-class MainWindow : public QMainWindow
-</code></pre>
-<br>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">MainWindow</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">QMainWindow</span>
+</code></pre></div>
+
 <p><strong>职责</strong>: 主窗口类,应用程序核心控制器</p>
-<br>
 <h4>公有方法</h4>
-<br>
 <h5>构造函数</h5>
-<pre><code class="language-cpp">
-MainWindow(QWidget *parent = nullptr)
-</code></pre>
+<div class="codehilite"><pre><span></span><code><span class="n">MainWindow</span><span class="p">(</span><span class="n">QWidget</span><span class="w"> </span><span class="o">*</span><span class="n">parent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">)</span>
+</code></pre></div>
+
 <p><strong>用途</strong>: 初始化主窗口,设置 UI、定时器、托盘图标、读取配置文件。</p>
-<br>
 <h5>析构函数</h5>
-<pre><code class="language-cpp">
-~MainWindow()
-</code></pre>
-<br>
+<div class="codehilite"><pre><span></span><code><span class="o">~</span><span class="n">MainWindow</span><span class="p">()</span>
+</code></pre></div>
+
 <h4>保护方法</h4>
-<br>
 <h5>closeEvent</h5>
-<pre><code class="language-cpp">
-void closeEvent(QCloseEvent *event) override
-</code></pre>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">closeEvent</span><span class="p">(</span><span class="n">QCloseEvent</span><span class="w"> </span><span class="o">*</span><span class="n">event</span><span class="p">)</span>
+</code></pre></div>
+
 <p><strong>用途</strong>: 窗口关闭事件,保存提醒列表和用户信息到配置文件。</p>
-<br>
 <h4>私有槽方法</h4>
-<br>
 <h5>doEventTimeout</h5>
-<pre><code class="language-cpp">
-void doEventTimeout()
-</code></pre>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">doEventTimeout</span><span class="p">()</span>
+</code></pre></div>
+
 <p><strong>用途</strong>: 定时器回调(1秒),遍历提醒列表检查触发条件,执行对应动作。</p>
-<br>
 <h5>on_addButton_clicked</h5>
-<pre><code class="language-cpp">
-void on_addButton_clicked()
-</code></pre>
-<p><strong>用途</strong>: 点击&quot;添加&quot;按钮,收集 UI 输入,弹出 RemindDialog 确认事件名称。</p>
-<br>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">on_addButton_clicked</span><span class="p">()</span>
+</code></pre></div>
+
+<p><strong>用途</strong>: 点击"添加"按钮,收集 UI 输入,弹出 RemindDialog 确认事件名称。</p>
 <h5>on_remindListWidget_itemDoubleClicked</h5>
-<pre><code class="language-cpp">
-void on_remindListWidget_itemDoubleClicked(QListWidgetItem *item)
-</code></pre>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">on_remindListWidget_itemDoubleClicked</span><span class="p">(</span><span class="n">QListWidgetItem</span><span class="w"> </span><span class="o">*</span><span class="n">item</span><span class="p">)</span>
+</code></pre></div>
+
 <p><strong>用途</strong>: 双击列表项,只读模式查看提醒详情。</p>
-<br>
 <h5>on_remindListWidget_customContextMenuRequested</h5>
-<pre><code class="language-cpp">
-void on_remindListWidget_customContextMenuRequested(const QPoint &amp;pos)
-</code></pre>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">on_remindListWidget_customContextMenuRequested</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">QPoint</span><span class="w"> </span><span class="o">&amp;</span><span class="n">pos</span><span class="p">)</span>
+</code></pre></div>
+
 <p><strong>用途</strong>: 右键列表项,弹出上下文菜单(删除、详情)。</p>
-<br>
 <h5>trayIconActivated</h5>
-<pre><code class="language-cpp">
-void trayIconActivated(QSystemTrayIcon::ActivationReason activationReason)
-</code></pre>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">trayIconActivated</span><span class="p">(</span><span class="n">QSystemTrayIcon</span><span class="o">::</span><span class="n">ActivationReason</span><span class="w"> </span><span class="n">activationReason</span><span class="p">)</span>
+</code></pre></div>
+
 <p><strong>用途</strong>: 托盘图标被激活(单击),显示主窗口。</p>
-<br>
+<h5>on_everyDayRadioButton_clicked</h5>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">on_everyDayRadioButton_clicked</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="n">checked</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>用途</strong>: 选择"每天"提醒类型，启用时间编辑，禁用日期和星期控件。</p>
+<h5>on_weekRadioButton_clicked</h5>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">on_weekRadioButton_clicked</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="n">checked</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>用途</strong>: 选择"星期"提醒类型，启用时间和星期控件，禁用日期控件。</p>
+<h5>on_dateRadioButton_clicked</h5>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">on_dateRadioButton_clicked</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="n">checked</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>用途</strong>: 选择"日期"提醒类型，启用时间和日期控件，禁用星期控件。</p>
+<h5>on_contributionButton_clicked</h5>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">on_contributionButton_clicked</span><span class="p">()</span>
+</code></pre></div>
+
+<p><strong>用途</strong>: 点击"贡献统计"按钮，打开 ContributionDialog 对话框。</p>
 <h4>私有方法</h4>
-<br>
 <h5>appendToRemindList</h5>
-<pre><code class="language-cpp">
-void appendToRemindList(int id, RemindItem::Kind kind,
-    RemindItem::Type type, const QString &amp;name, const QString &amp;remind,
-    const QDate &amp;date, int weekIndex, const QTime &amp;time)
-</code></pre>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">appendToRemindList</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">RemindItem</span><span class="o">::</span><span class="n">Kind</span><span class="w"> </span><span class="n">kind</span><span class="p">,</span>
+<span class="w">    </span><span class="n">RemindItem</span><span class="o">::</span><span class="n">Type</span><span class="w"> </span><span class="n">type</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">remind</span><span class="p">,</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">QDate</span><span class="w"> </span><span class="o">&amp;</span><span class="n">date</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">weekIndex</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QTime</span><span class="w"> </span><span class="o">&amp;</span><span class="n">time</span><span class="p">)</span>
+</code></pre></div>
+
 <p><strong>用途</strong>: 创建 RemindItem 并添加到列表,设置显示文本。</p>
-<br>
 <h5>updateRemindList</h5>
-<pre><code class="language-cpp">
-void updateRemindList()
-</code></pre>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">updateRemindList</span><span class="p">()</span>
+</code></pre></div>
+
 <p><strong>用途</strong>: 更新列表所有项的显示文本(重新编号 ID)。</p>
-<br>
 <h4>私有成员</h4>
-<br>
 <table>
+<thead>
 <tr>
 <th>成员</th>
 <th>类型</th>
 <th>说明</th>
 </tr>
+</thead>
+<tbody>
 <tr>
-<td>`m_eventTimer`</td>
-<td>`QTimer *`</td>
-<td>1秒定时器</td>
+<td><code>ui</code></td>
+<td><code>Ui::MainWindow *</code></td>
+<td>Qt Designer 生成的 UI 对象</td>
 </tr>
 <tr>
-<td>`m_settings`</td>
-<td>`QSettings *`</td>
-<td>配置文件对象</td>
-</tr>
-<tr>
-<td>`m_remindDlg`</td>
-<td>`RemindDialog *`</td>
+<td><code>m_remindDlg</code></td>
+<td><code>RemindDialog *</code></td>
 <td>提醒对话框实例</td>
 </tr>
 <tr>
-<td>`m_contributionDlg`</td>
-<td>`ContributionDialog *`</td>
+<td><code>m_contributionDlg</code></td>
+<td><code>ContributionDialog *</code></td>
 <td>贡献统计对话框</td>
 </tr>
+<tr>
+<td><code>m_eventTimer</code></td>
+<td><code>QTimer *</code></td>
+<td>1秒定时器</td>
+</tr>
+<tr>
+<td><code>m_settings</code></td>
+<td><code>QSettings *</code></td>
+<td>配置文件对象</td>
+</tr>
+<tr>
+<td><code>m_kind</code></td>
+<td><code>RemindItem::Kind</code></td>
+<td>当前选中的提醒类型</td>
+</tr>
+<tr>
+<td><code>m_seconds</code></td>
+<td><code>int</code></td>
+<td>系统命令倒计时剩余秒数</td>
+</tr>
+</tbody>
 </table>
-<br>
-<hr>
-<br>
+<hr />
 <h3>2.2 RemindItem</h3>
-<br>
-<pre><code class="language-cpp">
-class RemindItem : public QListWidgetItem
-</code></pre>
-<br>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">RemindItem</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">QListWidgetItem</span>
+</code></pre></div>
+
 <p><strong>职责</strong>: 提醒项数据模型</p>
-<br>
 <h4>枚举类型</h4>
-<br>
 <h5>Kind</h5>
-<pre><code class="language-cpp">
-enum Kind {
-    KIND_EVERY_DAY = 0,  // 每天提醒
-    KIND_WEEK,           // 星期提醒
-    KIND_DATE            // 日期提醒
-};
-</code></pre>
-<br>
+<div class="codehilite"><pre><span></span><code><span class="k">enum</span><span class="w"> </span><span class="nc">Kind</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">KIND_EVERY_DAY</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">  </span><span class="c1">// 每天提醒</span>
+<span class="w">    </span><span class="n">KIND_WEEK</span><span class="p">,</span><span class="w">           </span><span class="c1">// 星期提醒</span>
+<span class="w">    </span><span class="n">KIND_DATE</span><span class="w">            </span><span class="c1">// 日期提醒</span>
+<span class="p">};</span>
+</code></pre></div>
+
 <h5>Type</h5>
-<pre><code class="language-cpp">
-enum Type {
-    TYPE_URLPATH = 0,    // 打开URL路径
-    TYPE_REMINDBOX,      // 弹出提醒框
-    TYPE_SYSTEMCMD       // 执行系统命令
-};
-</code></pre>
-<br>
+<div class="codehilite"><pre><span></span><code><span class="k">enum</span><span class="w"> </span><span class="nc">Type</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">TYPE_URLPATH</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">    </span><span class="c1">// 打开URL路径</span>
+<span class="w">    </span><span class="n">TYPE_REMINDBOX</span><span class="p">,</span><span class="w">      </span><span class="c1">// 弹出提醒框</span>
+<span class="w">    </span><span class="n">TYPE_SYSTEMCMD</span><span class="w">       </span><span class="c1">// 执行系统命令</span>
+<span class="p">};</span>
+</code></pre></div>
+
 <h4>公有方法</h4>
-<br>
 <h5>构造函数</h5>
-<pre><code class="language-cpp">
-RemindItem(QListWidget *view, Kind kind, Type type,
-    const QString &amp;name, const QString &amp;remind, const QTime &amp;time)
+<div class="codehilite"><pre><span></span><code><span class="k">explicit</span><span class="w"> </span><span class="n">RemindItem</span><span class="p">(</span><span class="n">QListWidget</span><span class="w"> </span><span class="o">*</span><span class="n">view</span><span class="p">,</span><span class="w"> </span><span class="n">Kind</span><span class="w"> </span><span class="n">kind</span><span class="p">,</span><span class="w"> </span><span class="n">Type</span><span class="w"> </span><span class="n">type</span><span class="p">,</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">remind</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QTime</span><span class="w"> </span><span class="o">&amp;</span><span class="n">time</span><span class="p">)</span>
 
-RemindItem(QListWidget *view, Kind kind, Type type, const QString &amp;name,
-    const QString &amp;remind, int weekIndex, const QTime &amp;time)
+<span class="n">RemindItem</span><span class="p">(</span><span class="n">QListWidget</span><span class="w"> </span><span class="o">*</span><span class="n">view</span><span class="p">,</span><span class="w"> </span><span class="n">Kind</span><span class="w"> </span><span class="n">kind</span><span class="p">,</span><span class="w"> </span><span class="n">Type</span><span class="w"> </span><span class="n">type</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">name</span><span class="p">,</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">remind</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">weekIndex</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QTime</span><span class="w"> </span><span class="o">&amp;</span><span class="n">time</span><span class="p">)</span>
 
-RemindItem(QListWidget *view, Kind kind, Type type, const QString &amp;name,
-    const QString &amp;remind, const QDate &amp;date, const QTime &amp;time)
-</code></pre>
-<br>
+<span class="n">RemindItem</span><span class="p">(</span><span class="n">QListWidget</span><span class="w"> </span><span class="o">*</span><span class="n">view</span><span class="p">,</span><span class="w"> </span><span class="n">Kind</span><span class="w"> </span><span class="n">kind</span><span class="p">,</span><span class="w"> </span><span class="n">Type</span><span class="w"> </span><span class="n">type</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">name</span><span class="p">,</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">remind</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QDate</span><span class="w"> </span><span class="o">&amp;</span><span class="n">date</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QTime</span><span class="w"> </span><span class="o">&amp;</span><span class="n">time</span><span class="p">)</span>
+</code></pre></div>
+
 <h5>属性访问方法</h5>
-<pre><code class="language-cpp">
-Kind kind()           // 获取提醒类型
-Type type()           // 获取动作类型
-QString name()        // 获取事件名称
-QString remind()      // 获取提醒内容
-QTime time()          // 获取原始触发时间
-int weekIndex()       // 获取星期索引
-QDate date()          // 获取触发日期
-QTime tmpTime()       // 获取临时触发时间
-void setTmpTime(const QTime &amp;time)  // 设置临时触发时间
-</code></pre>
-<br>
+<div class="codehilite"><pre><span></span><code><span class="n">Kind</span><span class="w"> </span><span class="n">kind</span><span class="p">()</span><span class="w">           </span><span class="c1">// 获取提醒类型</span>
+<span class="n">Type</span><span class="w"> </span><span class="n">type</span><span class="p">()</span><span class="w">           </span><span class="c1">// 获取动作类型</span>
+<span class="n">QString</span><span class="w"> </span><span class="n">name</span><span class="p">()</span><span class="w">        </span><span class="c1">// 获取事件名称</span>
+<span class="n">QString</span><span class="w"> </span><span class="n">remind</span><span class="p">()</span><span class="w">      </span><span class="c1">// 获取提醒内容</span>
+<span class="n">QTime</span><span class="w"> </span><span class="n">time</span><span class="p">()</span><span class="w">          </span><span class="c1">// 获取原始触发时间</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">weekIndex</span><span class="p">()</span><span class="w">       </span><span class="c1">// 获取星期索引</span>
+<span class="n">QDate</span><span class="w"> </span><span class="n">date</span><span class="p">()</span><span class="w">          </span><span class="c1">// 获取触发日期</span>
+<span class="n">QTime</span><span class="w"> </span><span class="n">tmpTime</span><span class="p">()</span><span class="w">       </span><span class="c1">// 获取临时触发时间</span>
+<span class="kt">void</span><span class="w"> </span><span class="n">setTmpTime</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">QTime</span><span class="w"> </span><span class="o">&amp;</span><span class="n">time</span><span class="p">)</span><span class="w">  </span><span class="c1">// 设置临时触发时间</span>
+</code></pre></div>
+
 <h4>私有成员</h4>
-<br>
 <table>
+<thead>
 <tr>
 <th>成员</th>
 <th>类型</th>
 <th>说明</th>
 </tr>
+</thead>
+<tbody>
 <tr>
-<td>`m_kind`</td>
-<td>`Kind`</td>
+<td><code>m_kind</code></td>
+<td><code>Kind</code></td>
 <td>提醒类型(每天/星期/日期)</td>
 </tr>
 <tr>
-<td>`m_type`</td>
-<td>`Type`</td>
+<td><code>m_type</code></td>
+<td><code>Type</code></td>
 <td>动作类型(URL/提醒框/命令)</td>
 </tr>
 <tr>
-<td>`m_name`</td>
-<td>`QString`</td>
+<td><code>m_name</code></td>
+<td><code>QString</code></td>
 <td>事件名称</td>
 </tr>
 <tr>
-<td>`m_remind`</td>
-<td>`QString`</td>
+<td><code>m_remind</code></td>
+<td><code>QString</code></td>
 <td>提醒内容(URL、文本、命令)</td>
 </tr>
 <tr>
-<td>`m_time`</td>
-<td>`QTime`</td>
+<td><code>m_time</code></td>
+<td><code>QTime</code></td>
 <td>原始触发时间(持久化用)</td>
 </tr>
 <tr>
-<td>`m_weekIndex`</td>
-<td>`int`</td>
-<td>星期索引(1-7,0表示不适用)</td>
+<td><code>m_weekIndex</code></td>
+<td><code>int</code></td>
+<td>星期索引（-1=不适用，有效值来自 weekComboBox.currentIndex()）</td>
 </tr>
 <tr>
-<td>`m_date`</td>
-<td>`QDate`</td>
+<td><code>m_date</code></td>
+<td><code>QDate</code></td>
 <td>触发日期(KIND_DATE时有效)</td>
 </tr>
 <tr>
-<td>`m_tmpTime`</td>
-<td>`QTime`</td>
-<td>临时触发时间(可被&quot;5分钟后提醒&quot;动态修改)</td>
+<td><code>m_tmpTime</code></td>
+<td><code>QTime</code></td>
+<td>临时触发时间(可被"5分钟后提醒"动态修改)</td>
 </tr>
+</tbody>
 </table>
-<br>
-<hr>
-<br>
+<hr />
 <h3>2.3 RemindDialog</h3>
-<br>
-<pre><code class="language-cpp">
-class RemindDialog : public QDialog
-</code></pre>
-<br>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">RemindDialog</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">QDialog</span>
+</code></pre></div>
+
 <p><strong>职责</strong>: 提醒确认对话框</p>
-<br>
 <h4>公有方法</h4>
-<br>
-<pre><code class="language-cpp">
-RemindDialog(QWidget *parent = nullptr)
-void setShowInfo(RemindItem::Kind kind, RemindItem::Type type,
-    const QString &amp;remind, const QDate &amp;date, const QString &amp;week,
-    const QTime &amp;time, const QString &amp;name = QString())
-QString name()
-void setModeReadOnly(bool flag)
-</code></pre>
-<br>
-<hr>
-<br>
+<div class="codehilite"><pre><span></span><code><span class="k">explicit</span><span class="w"> </span><span class="n">RemindDialog</span><span class="p">(</span><span class="n">QWidget</span><span class="w"> </span><span class="o">*</span><span class="n">parent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">)</span>
+<span class="o">~</span><span class="n">RemindDialog</span><span class="p">()</span>
+<span class="kt">void</span><span class="w"> </span><span class="n">setShowInfo</span><span class="p">(</span><span class="n">RemindItem</span><span class="o">::</span><span class="n">Kind</span><span class="w"> </span><span class="n">kind</span><span class="p">,</span><span class="w"> </span><span class="n">RemindItem</span><span class="o">::</span><span class="n">Type</span><span class="w"> </span><span class="n">type</span><span class="p">,</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">remind</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QDate</span><span class="w"> </span><span class="o">&amp;</span><span class="n">date</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">week</span><span class="p">,</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">QTime</span><span class="w"> </span><span class="o">&amp;</span><span class="n">time</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">QString</span><span class="p">())</span>
+<span class="n">QString</span><span class="w"> </span><span class="n">name</span><span class="p">()</span>
+<span class="kt">void</span><span class="w"> </span><span class="n">setModeReadOnly</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="n">flag</span><span class="p">)</span>
+</code></pre></div>
+
+<h4>私有槽方法</h4>
+<h5>on_okButton_clicked</h5>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">on_okButton_clicked</span><span class="p">()</span>
+</code></pre></div>
+
+<p><strong>用途</strong>: 点击"确定"按钮，校验事件名称非空后调用 <code>done(Accepted)</code> 关闭对话框。</p>
+<hr />
 <h3>2.4 ContributionDialog</h3>
-<br>
-<pre><code class="language-cpp">
-class ContributionDialog : public QDialog
-</code></pre>
-<br>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ContributionDialog</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">QDialog</span>
+</code></pre></div>
+
 <p><strong>职责</strong>: 贡献统计对话框</p>
-<br>
 <h4>公有方法</h4>
-<br>
-<pre><code class="language-cpp">
-ContributionDialog(QWidget *parent = nullptr)
-void getUserInfo(QString &amp;username, QString &amp;password)
-void setUserInfo(const QString &amp;username, const QString &amp;password)
-</code></pre>
-<br>
+<div class="codehilite"><pre><span></span><code><span class="k">explicit</span><span class="w"> </span><span class="n">ContributionDialog</span><span class="p">(</span><span class="n">QWidget</span><span class="w"> </span><span class="o">*</span><span class="n">parent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">)</span>
+<span class="o">~</span><span class="n">ContributionDialog</span><span class="p">()</span>
+<span class="kt">void</span><span class="w"> </span><span class="n">getUserInfo</span><span class="p">(</span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">username</span><span class="p">,</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">password</span><span class="p">)</span>
+<span class="kt">void</span><span class="w"> </span><span class="n">setUserInfo</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">username</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">password</span><span class="p">)</span>
+</code></pre></div>
+
+<h4>私有槽方法</h4>
+<h5>on_calculateButton_clicked</h5>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">on_calculateButton_clicked</span><span class="p">()</span>
+</code></pre></div>
+
+<p><strong>用途</strong>: 点击"计算"按钮，发起登录和数据拉取流程。</p>
+<h5>on_baseLineEdit_textChanged</h5>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">on_baseLineEdit_textChanged</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">arg1</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>用途</strong>: 贡献基数输入框文本变化时更新 <code>m_contributionBase</code>。</p>
+<h5>on_exportButton_clicked</h5>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">on_exportButton_clicked</span><span class="p">()</span>
+</code></pre></div>
+
+<p><strong>用途</strong>: 点击"导出"按钮，将统计数据导出到文件。</p>
+<h5>doReplyFinished</h5>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">doReplyFinished</span><span class="p">(</span><span class="n">QNetworkReply</span><span class="w"> </span><span class="o">*</span><span class="n">reply</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>用途</strong>: 统一处理所有网络请求的响应，根据 URL 路由到对应的解析函数。</p>
 <h4>私有方法</h4>
-<br>
-<pre><code class="language-cpp">
-void passportLoginAuth()          // POST 登录请求
-void getMonthSignInfo()           // 请求打卡记录
-void getWorkOvertimeDetailList()  // 请求加班申请
-bool parseMonthSignInfoJSON(const QString &amp;data)
-bool parseWorkOvertimeDetailListJSON(const QString &amp;data)
-</code></pre>
-<br>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">startRequest</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">method</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">url</span><span class="p">,</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">contentType</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">QString</span><span class="p">(),</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QByteArray</span><span class="w"> </span><span class="o">&amp;</span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">QByteArray</span><span class="p">(),</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">QByteArray</span><span class="w"> </span><span class="o">&amp;</span><span class="n">cookie</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">QByteArray</span><span class="p">())</span>
+</code></pre></div>
+
+<p><strong>用途</strong>: 封装 HTTP 请求发送逻辑，支持 GET/POST、自定义 Content-Type 和 Cookie。</p>
+<div class="codehilite"><pre><span></span><code><span class="n">QDateTime</span><span class="w"> </span><span class="n">date2QDateTime</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">date</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>用途</strong>: 将字符串日期转换为 <code>QDateTime</code> 对象。</p>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">passportLoginAuth</span><span class="p">()</span><span class="w">          </span><span class="c1">// POST 登录请求</span>
+<span class="kt">void</span><span class="w"> </span><span class="n">getMonthSignInfo</span><span class="p">()</span><span class="w">           </span><span class="c1">// 请求打卡记录</span>
+<span class="kt">void</span><span class="w"> </span><span class="n">getWorkOvertimeDetailList</span><span class="p">()</span><span class="w">  </span><span class="c1">// 请求加班申请</span>
+<span class="kt">bool</span><span class="w"> </span><span class="n">parseMonthSignInfoJSON</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">data</span><span class="p">)</span>
+<span class="kt">bool</span><span class="w"> </span><span class="n">parseWorkOvertimeDetailListJSON</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">data</span><span class="p">)</span>
+</code></pre></div>
+
 <h4>私有成员</h4>
-<br>
 <table>
+<thead>
 <tr>
 <th>成员</th>
 <th>类型</th>
 <th>说明</th>
 </tr>
+</thead>
+<tbody>
 <tr>
-<td>`m_manager`</td>
-<td>`QNetworkAccessManager *`</td>
-<td>网络请求管理器</td>
+<td><code>m_settings</code></td>
+<td><code>QSettings *const</code></td>
+<td>配置文件对象，指向 <code>Configs/Contribution.ini</code>（独立于 MainWindow 的 Settings.ini）</td>
 </tr>
 <tr>
-<td>`m_cookie`</td>
-<td>`QByteArray`</td>
+<td><code>m_manager</code></td>
+<td><code>QNetworkAccessManager *const</code></td>
+<td>网络请求管理器（成员初始化列表赋值）</td>
+</tr>
+<tr>
+<td><code>m_cookie</code></td>
+<td><code>QByteArray</code></td>
 <td>登录后的 Cookie</td>
 </tr>
 <tr>
-<td>`m_redirection`</td>
-<td>`QUrl`</td>
+<td><code>m_redirection</code></td>
+<td><code>QUrl</code></td>
 <td>登录重定向 URL</td>
 </tr>
 <tr>
-<td>`m_holidayType`</td>
-<td>`int`</td>
+<td><code>m_holidayType</code></td>
+<td><code>int</code></td>
 <td>节假日类型(0=工作日,1=休息日,2=法定节假日)</td>
 </tr>
 <tr>
-<td>`m_contributionBase`</td>
-<td>`int`</td>
+<td><code>m_contributionBase</code></td>
+<td><code>int</code></td>
 <td>贡献基数(元),默认 2200</td>
 </tr>
 <tr>
-<td>`m_dayHours`</td>
-<td>`QMap&lt;QString, double&gt;`</td>
+<td><code>m_tipBox</code></td>
+<td><code>QMessageBox</code></td>
+<td>提示消息框</td>
+</tr>
+<tr>
+<td><code>m_dayHours</code></td>
+<td><code>QMap&lt;QString, double&gt;</code></td>
 <td>每天工作时数(key=yyyyMMdd, value=小时)</td>
 </tr>
 <tr>
-<td>`m_dayRecords`</td>
-<td>`QMap&lt;QString, QString&gt;`</td>
+<td><code>m_dayRecords</code></td>
+<td><code>QMap&lt;QString, QString&gt;</code></td>
 <td>每天打卡记录(key=yyyyMMdd, value=记录字符串)</td>
 </tr>
 <tr>
-<td>`m_contrInfo`</td>
-<td>`QMultiMap&lt;QString, contributionInfo&gt;`</td>
+<td><code>m_contrInfo</code></td>
+<td><code>QMultiMap&lt;QString, contributionInfo&gt;</code></td>
 <td>每天加班申请详情(key=yyyyMMdd)</td>
 </tr>
+</tbody>
 </table>
-<br>
 <h5>contributionInfo 结构体</h5>
-<pre><code class="language-cpp">
-struct contributionInfo {
-    QString timeValue;        // 贡献时间(如 &quot;2024-07-12 08:00 至 08:30&quot;)
-    double realHours;         // 实际加班时数
-    QString overTimeTypeName; // 加班类型(补休/领贡献补贴)
-    int status;               // 状态(0=审批中,1=审批通过,3=已撤销)
-};
-</code></pre>
-<br>
-<hr>
-<br>
+<div class="codehilite"><pre><span></span><code><span class="k">struct</span><span class="w"> </span><span class="nc">contributionInfo</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">QString</span><span class="w"> </span><span class="n">timeValue</span><span class="p">;</span><span class="w">        </span><span class="c1">// 贡献时间(如 &quot;2024-07-12 08:00 至 08:30&quot;)</span>
+<span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">realHours</span><span class="p">;</span><span class="w">         </span><span class="c1">// 实际加班时数</span>
+<span class="w">    </span><span class="n">QString</span><span class="w"> </span><span class="n">overTimeTypeName</span><span class="p">;</span><span class="w"> </span><span class="c1">// 加班类型(补休/领贡献补贴)</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">status</span><span class="p">;</span><span class="w">               </span><span class="c1">// 状态(0=审批中,1=审批通过,3=已撤销)</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<hr />
 <h2>三、version.h 宏定义</h2>
-<br>
 <h3>3.1 版本号宏</h3>
-<br>
 <table>
+<thead>
 <tr>
 <th>宏</th>
 <th>值</th>
 <th>说明</th>
 </tr>
+</thead>
+<tbody>
 <tr>
-<td>`VER_MAJOR`</td>
+<td><code>VER_MAJOR</code></td>
 <td>1</td>
 <td>主版本号</td>
 </tr>
 <tr>
-<td>`VER_MINOR`</td>
+<td><code>VER_MINOR</code></td>
 <td>3</td>
 <td>次版本号</td>
 </tr>
 <tr>
-<td>`VER_MICRO`</td>
+<td><code>VER_MICRO</code></td>
 <td>3</td>
 <td>小版本号</td>
 </tr>
 <tr>
-<td>`IS_RELEASE_VERSION`</td>
+<td><code>IS_RELEASE_VERSION</code></td>
 <td>1</td>
-<td>是否为正式版</td>
+<td>是否为正式版（1=正式版, 0=补丁版）</td>
 </tr>
 <tr>
-<td>`APP_VERSION`</td>
-<td>&quot;1.3.3&quot;</td>
-<td>应用版本字符串</td>
+<td><code>APP_VERSION</code></td>
+<td>"1.3.3"</td>
+<td>应用版本字符串（正式版不含补丁号）</td>
 </tr>
 <tr>
-<td>`RELEASE_DATE`</td>
-<td>&quot;(CXYQK5152.CRMD130.G214)&quot;</td>
+<td><code>RELEASE_DATE</code></td>
+<td>"(CXYQK5152.CRMD130.G214)"</td>
 <td>发布日期标识</td>
 </tr>
+<tr>
+<td><code>PATCH_PACKET</code></td>
+<td>"9201"</td>
+<td>补丁包号（月+日+序号，仅非正式版显示在版本号中）</td>
+</tr>
+</tbody>
 </table>
-<br>
 <h3>3.2 产品信息宏</h3>
-<br>
 <table>
+<thead>
 <tr>
 <th>宏</th>
 <th>值</th>
 <th>说明</th>
 </tr>
+</thead>
+<tbody>
 <tr>
-<td>`APP_NAME`</td>
-<td>&quot;CetRemind&quot;</td>
+<td><code>APP_NAME</code></td>
+<td>"CetRemind"</td>
 <td>应用名称</td>
 </tr>
 <tr>
-<td>`COMPANY_NAME`</td>
-<td>&quot;CetXiyuan&quot;</td>
+<td><code>COMPANY_NAME</code></td>
+<td>"CetXiyuan"</td>
 <td>公司名称</td>
 </tr>
 <tr>
-<td>`PRODUCT_NAME`</td>
-<td>&quot;CetRemind130&quot;</td>
+<td><code>PRODUCT_NAME</code></td>
+<td>"CetRemind130"</td>
 <td>产品名称</td>
 </tr>
+</tbody>
 </table>
-<br>
-<hr>
-<br>
-<p><strong>文档生成日期</strong>: 2026-06-23</p>
-<p><strong>文档版本</strong>: 1.0</p>
-<p><strong>适用项目版本</strong>: CetRemind V1.3.3</p>
-<br>
+<hr />
+<p><strong>文档生成日期</strong>: 2026-07-16<br />
+<strong>文档版本</strong>: 1.1<br />
+<strong>适用项目版本</strong>: CetRemind V1.3.3</p>
 <p>📄 文档转换 · 笔名 CetXiyuan</p>
-<br>
     </div>
     <div class="toast" id="toast">✅ 已复制全文</div>
     <script>

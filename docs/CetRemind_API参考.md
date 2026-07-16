@@ -70,7 +70,7 @@ MainWindow(QWidget *parent = nullptr)
 
 ##### closeEvent
 ```cpp
-void closeEvent(QCloseEvent *event) override
+void closeEvent(QCloseEvent *event)
 ```
 **用途**: 窗口关闭事件,保存提醒列表和用户信息到配置文件。
 
@@ -106,6 +106,30 @@ void trayIconActivated(QSystemTrayIcon::ActivationReason activationReason)
 ```
 **用途**: 托盘图标被激活(单击),显示主窗口。
 
+##### on_everyDayRadioButton_clicked
+```cpp
+void on_everyDayRadioButton_clicked(bool checked)
+```
+**用途**: 选择"每天"提醒类型，启用时间编辑，禁用日期和星期控件。
+
+##### on_weekRadioButton_clicked
+```cpp
+void on_weekRadioButton_clicked(bool checked)
+```
+**用途**: 选择"星期"提醒类型，启用时间和星期控件，禁用日期控件。
+
+##### on_dateRadioButton_clicked
+```cpp
+void on_dateRadioButton_clicked(bool checked)
+```
+**用途**: 选择"日期"提醒类型，启用时间和日期控件，禁用星期控件。
+
+##### on_contributionButton_clicked
+```cpp
+void on_contributionButton_clicked()
+```
+**用途**: 点击"贡献统计"按钮，打开 ContributionDialog 对话框。
+
 #### 私有方法
 
 ##### appendToRemindList
@@ -126,10 +150,13 @@ void updateRemindList()
 
 | 成员 | 类型 | 说明 |
 |------|------|------|
-| `m_eventTimer` | `QTimer *` | 1秒定时器 |
-| `m_settings` | `QSettings *` | 配置文件对象 |
+| `ui` | `Ui::MainWindow *` | Qt Designer 生成的 UI 对象 |
 | `m_remindDlg` | `RemindDialog *` | 提醒对话框实例 |
 | `m_contributionDlg` | `ContributionDialog *` | 贡献统计对话框 |
+| `m_eventTimer` | `QTimer *` | 1秒定时器 |
+| `m_settings` | `QSettings *` | 配置文件对象 |
+| `m_kind` | `RemindItem::Kind` | 当前选中的提醒类型 |
+| `m_seconds` | `int` | 系统命令倒计时剩余秒数 |
 
 ---
 
@@ -165,7 +192,7 @@ enum Type {
 
 ##### 构造函数
 ```cpp
-RemindItem(QListWidget *view, Kind kind, Type type,
+explicit RemindItem(QListWidget *view, Kind kind, Type type,
     const QString &name, const QString &remind, const QTime &time)
 
 RemindItem(QListWidget *view, Kind kind, Type type, const QString &name,
@@ -197,7 +224,7 @@ void setTmpTime(const QTime &time)  // 设置临时触发时间
 | `m_name` | `QString` | 事件名称 |
 | `m_remind` | `QString` | 提醒内容(URL、文本、命令) |
 | `m_time` | `QTime` | 原始触发时间(持久化用) |
-| `m_weekIndex` | `int` | 星期索引(1-7,0表示不适用) |
+| `m_weekIndex` | `int` | 星期索引（-1=不适用，有效值来自 weekComboBox.currentIndex()） |
 | `m_date` | `QDate` | 触发日期(KIND_DATE时有效) |
 | `m_tmpTime` | `QTime` | 临时触发时间(可被"5分钟后提醒"动态修改) |
 
@@ -214,13 +241,22 @@ class RemindDialog : public QDialog
 #### 公有方法
 
 ```cpp
-RemindDialog(QWidget *parent = nullptr)
+explicit RemindDialog(QWidget *parent = nullptr)
+~RemindDialog()
 void setShowInfo(RemindItem::Kind kind, RemindItem::Type type,
     const QString &remind, const QDate &date, const QString &week,
     const QTime &time, const QString &name = QString())
 QString name()
 void setModeReadOnly(bool flag)
 ```
+
+#### 私有槽方法
+
+##### on_okButton_clicked
+```cpp
+void on_okButton_clicked()
+```
+**用途**: 点击"确定"按钮，校验事件名称非空后调用 `done(Accepted)` 关闭对话框。
 
 ---
 
@@ -235,12 +271,51 @@ class ContributionDialog : public QDialog
 #### 公有方法
 
 ```cpp
-ContributionDialog(QWidget *parent = nullptr)
+explicit ContributionDialog(QWidget *parent = nullptr)
+~ContributionDialog()
 void getUserInfo(QString &username, QString &password)
 void setUserInfo(const QString &username, const QString &password)
 ```
 
+#### 私有槽方法
+
+##### on_calculateButton_clicked
+```cpp
+void on_calculateButton_clicked()
+```
+**用途**: 点击"计算"按钮，发起登录和数据拉取流程。
+
+##### on_baseLineEdit_textChanged
+```cpp
+void on_baseLineEdit_textChanged(const QString &arg1)
+```
+**用途**: 贡献基数输入框文本变化时更新 `m_contributionBase`。
+
+##### on_exportButton_clicked
+```cpp
+void on_exportButton_clicked()
+```
+**用途**: 点击"导出"按钮，将统计数据导出到文件。
+
+##### doReplyFinished
+```cpp
+void doReplyFinished(QNetworkReply *reply)
+```
+**用途**: 统一处理所有网络请求的响应，根据 URL 路由到对应的解析函数。
+
 #### 私有方法
+
+```cpp
+void startRequest(const QString &method, const QString &url,
+    const QString &contentType = QString(), const QByteArray &data = QByteArray(),
+    const QByteArray &cookie = QByteArray())
+```
+**用途**: 封装 HTTP 请求发送逻辑，支持 GET/POST、自定义 Content-Type 和 Cookie。
+
+```cpp
+QDateTime date2QDateTime(const QString &date)
+```
+**用途**: 将字符串日期转换为 `QDateTime` 对象。
 
 ```cpp
 void passportLoginAuth()          // POST 登录请求
@@ -254,11 +329,13 @@ bool parseWorkOvertimeDetailListJSON(const QString &data)
 
 | 成员 | 类型 | 说明 |
 |------|------|------|
-| `m_manager` | `QNetworkAccessManager *` | 网络请求管理器 |
+| `m_settings` | `QSettings *const` | 配置文件对象，指向 `Configs/Contribution.ini`（独立于 MainWindow 的 Settings.ini） |
+| `m_manager` | `QNetworkAccessManager *const` | 网络请求管理器（成员初始化列表赋值） |
 | `m_cookie` | `QByteArray` | 登录后的 Cookie |
 | `m_redirection` | `QUrl` | 登录重定向 URL |
 | `m_holidayType` | `int` | 节假日类型(0=工作日,1=休息日,2=法定节假日) |
 | `m_contributionBase` | `int` | 贡献基数(元),默认 2200 |
+| `m_tipBox` | `QMessageBox` | 提示消息框 |
 | `m_dayHours` | `QMap<QString, double>` | 每天工作时数(key=yyyyMMdd, value=小时) |
 | `m_dayRecords` | `QMap<QString, QString>` | 每天打卡记录(key=yyyyMMdd, value=记录字符串) |
 | `m_contrInfo` | `QMultiMap<QString, contributionInfo>` | 每天加班申请详情(key=yyyyMMdd) |
@@ -284,9 +361,10 @@ struct contributionInfo {
 | `VER_MAJOR` | 1 | 主版本号 |
 | `VER_MINOR` | 3 | 次版本号 |
 | `VER_MICRO` | 3 | 小版本号 |
-| `IS_RELEASE_VERSION` | 1 | 是否为正式版 |
-| `APP_VERSION` | "1.3.3" | 应用版本字符串 |
+| `IS_RELEASE_VERSION` | 1 | 是否为正式版（1=正式版, 0=补丁版） |
+| `APP_VERSION` | "1.3.3" | 应用版本字符串（正式版不含补丁号） |
 | `RELEASE_DATE` | "(CXYQK5152.CRMD130.G214)" | 发布日期标识 |
+| `PATCH_PACKET` | "9201" | 补丁包号（月+日+序号，仅非正式版显示在版本号中） |
 
 ### 3.2 产品信息宏
 
@@ -298,8 +376,8 @@ struct contributionInfo {
 
 ---
 
-**文档生成日期**: 2026-06-23
-**文档版本**: 1.0
+**文档生成日期**: 2026-07-16
+**文档版本**: 1.1
 **适用项目版本**: CetRemind V1.3.3
 
 📄 文档转换 · 笔名 CetXiyuan

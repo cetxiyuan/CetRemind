@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CetRemind_维护者指南</title>
+    <title>CetRemind 维护者指南</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
@@ -38,6 +38,7 @@
         table th { background: #f6f8fa; font-weight: 600; }
         table td, table th { border: 1px solid #e2e8f0; padding: 10px; text-align: left; }
         table tr:nth-child(even) { background: #f9fafb; }
+        ul, ol { margin: 10px 0; }
         li { margin: 5px 0 5px 30px; }
         hr { border: none; border-top: 1px solid #e2e8f0; margin: 20px 0; }
         .copy-btn { position: fixed; top: 20px; right: 20px; background: #3b82f6; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; z-index: 1000; }
@@ -50,471 +51,425 @@
     <button class="copy-btn" onclick="copyAll()">📋 Copy</button>
     <div id="doc-content">
         <h1>CetRemind 维护者指南</h1>
-<br>
-<blockquote>版本：V1.3.3 | 技术栈：Qt5.15.2 + C++11 | 平台：Windows</blockquote>
-<br>
-<hr>
-<br>
+<blockquote>
+<p>版本：V1.3.3 | 技术栈：Qt5.15.2 + C++11 | 平台：Windows</p>
+</blockquote>
+<hr />
 <h2>一、代码风格规范</h2>
-<br>
 <h3>1.1 命名规则</h3>
-<br>
 <table>
+<thead>
 <tr>
 <th>类型</th>
 <th>风格</th>
 <th>示例</th>
 </tr>
+</thead>
+<tbody>
 <tr>
-<td>**类名**</td>
+<td><strong>类名</strong></td>
 <td>大驼峰(PascalCase)</td>
-<td>`MainWindow`, `RemindItem`</td>
+<td><code>MainWindow</code>, <code>RemindItem</code></td>
 </tr>
 <tr>
-<td>**成员变量**</td>
-<td>小驼峰 + `m_` 前缀</td>
-<td>`m_eventTimer`, `m_settings`</td>
+<td><strong>成员变量</strong></td>
+<td>小驼峰 + <code>m_</code> 前缀</td>
+<td><code>m_eventTimer</code>, <code>m_settings</code></td>
 </tr>
 <tr>
-<td>**局部变量**</td>
+<td><strong>局部变量</strong></td>
 <td>小驼峰(camelCase)</td>
-<td>`trigger`, `dateTime`</td>
+<td><code>trigger</code>, <code>dateTime</code></td>
 </tr>
 <tr>
-<td>**函数/方法**</td>
+<td><strong>函数/方法</strong></td>
 <td>小驼峰(camelCase)</td>
-<td>`doEventTimeout()`, `appendToRemindList()`</td>
+<td><code>doEventTimeout()</code>, <code>appendToRemindList()</code></td>
 </tr>
 <tr>
-<td>**槽函数**</td>
-<td>`on_&lt;控件名&gt;_&lt;信号名&gt;`</td>
-<td>`on_addButton_clicked()`</td>
+<td><strong>槽函数</strong></td>
+<td><code>on_&lt;控件名&gt;_&lt;信号名&gt;</code></td>
+<td><code>on_addButton_clicked()</code></td>
 </tr>
 <tr>
-<td>**宏定义**</td>
+<td><strong>宏定义</strong></td>
 <td>全大写 + 下划线</td>
-<td>`ENABLE_DEBUG_TOFILE`</td>
+<td><code>ENABLE_DEBUG_TOFILE</code></td>
 </tr>
+</tbody>
 </table>
-<br>
 <h3>1.2 缩进与格式</h3>
-<br>
 <h4>缩进</h4>
-<li>**风格**: 4 个空格(不使用 Tab)</li>
-<li>**示例**:</li>
-<pre><code class="language-cpp">
-void MainWindow::doEventTimeout()
-{
-    for (int i = 0; i &lt; count; ++i) {
-        if (condition) {
-            doSomething();
-        }
-    }
-}
-</code></pre>
-<br>
-<h4>大括号</h4>
-<li>**风格**: K&R 风格(函数、类定义单独一行,控制语句同行)</li>
-<br>
-<h3>1.3 注释风格</h3>
-<br>
-<pre><code class="language-cpp">
-// 单行注释
-int count = 0;  // 行尾注释
+<ul>
+<li><strong>风格</strong>: 4 个空格(不使用 Tab)</li>
+<li><strong>示例</strong>:</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">MainWindow::doEventTimeout</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">count</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">condition</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">doSomething</span><span class="p">();</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
 
-/*
- * 多行注释
- * 第二行
- */
-</code></pre>
-<br>
-<hr>
-<br>
+<h4>大括号</h4>
+<ul>
+<li><strong>风格</strong>: K&amp;R 风格(函数、类定义单独一行,控制语句同行)</li>
+</ul>
+<h3>1.3 注释风格</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1">// 单行注释</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">  </span><span class="c1">// 行尾注释</span>
+
+<span class="cm">/*</span>
+<span class="cm"> * 多行注释</span>
+<span class="cm"> * 第二行</span>
+<span class="cm"> */</span>
+</code></pre></div>
+
+<hr />
 <h2>二、版本控制工作流</h2>
-<br>
 <h3>2.1 分支策略</h3>
-<br>
 <table>
+<thead>
 <tr>
 <th>分支</th>
 <th>说明</th>
 </tr>
+</thead>
+<tbody>
 <tr>
-<td>**master**</td>
+<td><strong>master</strong></td>
 <td>主分支,保持稳定,只接受来自 develop 的合并</td>
 </tr>
 <tr>
-<td>**develop**</td>
+<td><strong>develop</strong></td>
 <td>开发分支,日常开发在此进行</td>
 </tr>
 <tr>
-<td>**feature/&lt;功能名&gt;**</td>
+<td><strong>feature/&lt;功能名&gt;</strong></td>
 <td>功能分支,从 develop 创建,完成后合并回 develop</td>
 </tr>
 <tr>
-<td>**bugfix/&lt;问题描述&gt;**</td>
+<td><strong>bugfix/&lt;问题描述&gt;</strong></td>
 <td>修复分支,从 develop 创建,修复后合并回 develop</td>
 </tr>
+</tbody>
 </table>
-<br>
 <h3>2.2 Commit 消息格式</h3>
-<br>
 <h4>格式规范</h4>
-<pre><code class="language-plaintext">
-&lt;类型&gt;: &lt;简短描述&gt;
+<div class="codehilite"><pre><span></span><code>&lt;类型&gt;: &lt;简短描述&gt;
 
 &lt;详细描述(可选)&gt;
 
 &lt;关联问题(可选)&gt;
-</code></pre>
-<br>
+</code></pre></div>
+
 <h4>类型标识</h4>
-<br>
 <table>
+<thead>
 <tr>
 <th>类型</th>
 <th>说明</th>
 <th>示例</th>
 </tr>
+</thead>
+<tbody>
 <tr>
 <td>feat</td>
 <td>新功能</td>
-<td>`feat: 添加农历日期提醒功能`</td>
+<td><code>feat: 添加农历日期提醒功能</code></td>
 </tr>
 <tr>
 <td>fix</td>
 <td>Bug 修复</td>
-<td>`fix: 修复定时器内存泄漏问题`</td>
+<td><code>fix: 修复定时器内存泄漏问题</code></td>
 </tr>
 <tr>
 <td>docs</td>
 <td>文档更新</td>
-<td>`docs: 更新 API 参考文档`</td>
+<td><code>docs: 更新 API 参考文档</code></td>
 </tr>
 <tr>
 <td>style</td>
 <td>代码格式调整</td>
-<td>`style: 统一缩进为 4 个空格`</td>
+<td><code>style: 统一缩进为 4 个空格</code></td>
 </tr>
 <tr>
 <td>refactor</td>
 <td>代码重构</td>
-<td>`refactor: 重构提醒列表管理逻辑`</td>
+<td><code>refactor: 重构提醒列表管理逻辑</code></td>
 </tr>
 <tr>
 <td>test</td>
 <td>测试相关</td>
-<td>`test: 添加 RemindItem 单元测试`</td>
+<td><code>test: 添加 RemindItem 单元测试</code></td>
 </tr>
 <tr>
 <td>chore</td>
 <td>构建/工具变更</td>
-<td>`chore: 升级 Qt 版本到 5.15.3`</td>
+<td><code>chore: 升级 Qt 版本到 5.15.3</code></td>
 </tr>
+</tbody>
 </table>
-<br>
 <h3>2.3 常用 Git 命令</h3>
-<br>
 <h4>创建功能分支</h4>
-<pre><code class="language-bash">
-git checkout develop
-git pull origin develop
-git checkout -b feature/lunar-reminder
-</code></pre>
-<br>
+<div class="codehilite"><pre><span></span><code>git<span class="w"> </span>checkout<span class="w"> </span>develop
+git<span class="w"> </span>pull<span class="w"> </span>origin<span class="w"> </span>develop
+git<span class="w"> </span>checkout<span class="w"> </span>-b<span class="w"> </span>feature/lunar-reminder
+</code></pre></div>
+
 <h4>提交代码</h4>
-<pre><code class="language-bash">
-git status
-git add CetRemind/mainwindow.cpp CetRemind/mainwindow.h
-git commit -m &quot;feat: 添加农历日期提醒功能&quot;
-git push origin feature/lunar-reminder
-</code></pre>
-<br>
+<div class="codehilite"><pre><span></span><code>git<span class="w"> </span>status
+git<span class="w"> </span>add<span class="w"> </span>CetRemind/mainwindow.cpp<span class="w"> </span>CetRemind/mainwindow.h
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;feat: 添加农历日期提醒功能&quot;</span>
+git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>feature/lunar-reminder
+</code></pre></div>
+
 <h4>合并分支</h4>
-<pre><code class="language-bash">
-git checkout develop
-git merge --no-ff feature/lunar-reminder
-git push origin develop
-git branch -d feature/lunar-reminder
-</code></pre>
-<br>
-<hr>
-<br>
+<div class="codehilite"><pre><span></span><code>git<span class="w"> </span>checkout<span class="w"> </span>develop
+git<span class="w"> </span>merge<span class="w"> </span>--no-ff<span class="w"> </span>feature/lunar-reminder
+git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>develop
+git<span class="w"> </span>branch<span class="w"> </span>-d<span class="w"> </span>feature/lunar-reminder
+</code></pre></div>
+
+<hr />
 <h2>三、测试方法</h2>
-<br>
 <h3>3.1 功能测试清单</h3>
-<br>
 <h4>提醒功能</h4>
+<ul>
 <li>[ ] 添加每天提醒: 设置时间为 1 分钟后,验证是否触发</li>
 <li>[ ] 添加星期提醒: 设置为当前星期 + 1 分钟后,验证是否触发</li>
 <li>[ ] 添加日期提醒: 设置为今天 + 1 分钟后,验证是否触发</li>
 <li>[ ] URL 类型: 验证是否打开浏览器</li>
 <li>[ ] 提醒框类型: 验证"5分钟后提醒"是否生效</li>
 <li>[ ] 系统命令类型: 验证倒计时和命令执行</li>
-<br>
+</ul>
 <h4>编辑/删除</h4>
+<ul>
 <li>[ ] 双击列表项查看详情</li>
 <li>[ ] 右键删除提醒</li>
 <li>[ ] 删除后 ID 重新编号</li>
-<br>
+</ul>
 <h4>配置持久化</h4>
+<ul>
 <li>[ ] 添加提醒后重启,验证是否恢复</li>
 <li>[ ] 删除提醒后重启,验证是否删除成功</li>
-<br>
+</ul>
 <h4>系统托盘</h4>
+<ul>
 <li>[ ] 最小化窗口,验证托盘图标</li>
 <li>[ ] 单击托盘图标,验证窗口恢复</li>
 <li>[ ] 右键托盘图标 → 退出</li>
-<br>
+</ul>
 <h4>贡献统计</h4>
+<ul>
 <li>[ ] 登录成功</li>
 <li>[ ] 数据正确显示</li>
 <li>[ ] 导出 CSV 文件</li>
-<br>
-<hr>
-<br>
+</ul>
+<hr />
 <h2>四、调试技巧</h2>
-<br>
 <h3>4.1 使用 qDebug() 输出</h3>
-<br>
 <h4>基本用法</h4>
-<pre><code class="language-cpp">
-qDebug() &lt;&lt; &quot;变量值:&quot; &lt;&lt; value;
-qDebug() &lt;&lt; &quot;日期:&quot; &lt;&lt; date &lt;&lt; &quot;时间:&quot; &lt;&lt; time;
-</code></pre>
-<br>
+<div class="codehilite"><pre><span></span><code><span class="n">qDebug</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;变量值:&quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="n">qDebug</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;日期:&quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">date</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;时间:&quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">time</span><span class="p">;</span>
+</code></pre></div>
+
 <h4>条件输出</h4>
-<pre><code class="language-cpp">
-#ifdef QT_DEBUG
-    qDebug() &lt;&lt; &quot;仅在 Debug 模式输出&quot;;
-#endif
-</code></pre>
-<br>
+<div class="codehilite"><pre><span></span><code><span class="cp"># ifdef QT_DEBUG</span>
+<span class="w">    </span><span class="n">qDebug</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;仅在 Debug 模式输出&quot;</span><span class="p">;</span>
+<span class="cp"># endif</span>
+</code></pre></div>
+
 <h3>4.2 日志输出位置</h3>
-<br>
 <h4>启用文件日志</h4>
+<ul>
 <li>设置 <code>ENABLE_DEBUG_TOFILE = 1</code>(mainwindow.cpp:22)</li>
-<li>日志路径: <code><exeDir>/Log/<yyyy-MM-dd>/CetRemind-AppRun.log</code></li>
-<br>
+<li>日志路径: <code>&lt;exeDir&gt;/Log/&lt;yyyy-MM-dd&gt;/CetRemind-AppRun.log</code></li>
+</ul>
 <h4>查看日志</h4>
-<pre><code class="language-bash">
-# Windows
-notepad Log\2026-06-23\CetRemind-AppRun.log
+<div class="codehilite"><pre><span></span><code><span class="c1"># Windows</span>
+notepad<span class="w"> </span>Log<span class="se">\2</span><span class="m">026</span>-06-23<span class="se">\C</span>etRemind-AppRun.log
 
-# 过滤关键信息
-findstr &quot;trigger&quot; Log\2026-06-23\CetRemind-AppRun.log
-</code></pre>
-<br>
+<span class="c1"># 过滤关键信息</span>
+findstr<span class="w"> </span><span class="s2">&quot;trigger&quot;</span><span class="w"> </span>Log<span class="se">\2</span><span class="m">026</span>-06-23<span class="se">\C</span>etRemind-AppRun.log
+</code></pre></div>
+
 <h3>4.3 Qt Creator 调试器</h3>
-<br>
 <h4>设置断点</h4>
-<pre><code class="language-plaintext">
-在代码行号左侧单击,或按 F9
-</code></pre>
-<br>
+<div class="codehilite"><pre><span></span><code>在代码行号左侧单击,或按 F9
+</code></pre></div>
+
 <h4>启动调试</h4>
-<pre><code class="language-plaintext">
-快捷键: F5
+<div class="codehilite"><pre><span></span><code>快捷键: F5
 或菜单: 调试 → 开始调试
-</code></pre>
-<br>
-<hr>
-<br>
+</code></pre></div>
+
+<hr />
 <h2>五、发布流程</h2>
-<br>
 <h3>5.1 更新版本号</h3>
-<br>
 <p><strong>version.h</strong>:</p>
-<pre><code class="language-cpp">
-#define VER_MAJOR               1
-#define VER_MINOR               3
-#define VER_MICRO               4   // 小版本号 +1
+<div class="codehilite"><pre><span></span><code><span class="cp"># define VER_MAJOR               1</span>
+<span class="cp"># define VER_MINOR               3</span>
+<span class="cp"># define VER_MICRO               4   </span><span class="c1">// 小版本号 +1</span>
 
-#define IS_RELEASE_VERSION      1   // 正式版
-#define RELEASE_DATE            &quot;(CXYQK5152.CRMD134.G623)&quot;  // 更新日期
-</code></pre>
-<br>
+<span class="cp"># define IS_RELEASE_VERSION      1   </span><span class="c1">// 正式版</span>
+<span class="cp"># define PATCH_PACKET            &quot;9201&quot;  </span><span class="c1">// 补丁包号（非正式版时生效）</span>
+<span class="cp"># define RELEASE_DATE            &quot;(CXYQK5152.CRMD140.G716)&quot;  </span><span class="c1">// 更新日期编码</span>
+</code></pre></div>
+
 <h3>5.2 更新 CHANGELOG</h3>
-<br>
 <p><strong>CHANGELOG.md</strong>:</p>
-<pre><code class="language-markdown">
-## [V1.3.4] - 2026-06-23
+<div class="codehilite"><pre><span></span><code><span class="gu">## [V1.3.4] - 2026-07-16</span>
 
-### 新增
-- 添加农历日期提醒功能
+<span class="gu">### 新增</span>
+<span class="k">-</span><span class="w"> </span>更新为自主编译的 OpenSSL 1.1.1t 版本
 
-### 修复
-- 修复定时器内存泄漏问题
+<span class="gu">### 修复</span>
+<span class="k">-</span><span class="w"> </span>修复定时器内存泄漏问题
 
-### 优化
-- 优化配置文件读写性能
-</code></pre>
-<br>
+<span class="gu">### 优化</span>
+<span class="k">-</span><span class="w"> </span>优化配置文件读写性能
+</code></pre></div>
+
 <h3>5.3 构建 Release 版本</h3>
-<br>
-<pre><code class="language-bash">
-mingw32-make distclean
-qmake CONFIG+=release
+<div class="codehilite"><pre><span></span><code>mingw32-make<span class="w"> </span>distclean
+qmake<span class="w"> </span><span class="nv">CONFIG</span><span class="o">+=</span>release
 mingw32-make
 
-# 创建发布目录
-mkdir CetRemind-Release
-cd CetRemind-Release
-copy ..\CetRemind\release\CetRemind.exe .
-copy ..\CetRemind\libs\CetProductWizard.dll .
-windeployqt --release --no-translations CetRemind.exe
-</code></pre>
-<br>
+<span class="c1"># 创建发布目录</span>
+mkdir<span class="w"> </span>CetRemind-Release
+<span class="nb">cd</span><span class="w"> </span>CetRemind-Release
+copy<span class="w"> </span>..<span class="se">\C</span>etRemind<span class="se">\r</span>elease<span class="se">\C</span>etRemind.exe<span class="w"> </span>.
+copy<span class="w"> </span>..<span class="se">\C</span>etRemind<span class="se">\l</span>ibs<span class="se">\C</span>etProductWizard.dll<span class="w"> </span>.
+windeployqt<span class="w"> </span>--release<span class="w"> </span>--no-translations<span class="w"> </span>CetRemind.exe
+</code></pre></div>
+
 <h3>5.4 测试发布版本</h3>
-<br>
+<ul>
 <li>[ ] 在干净的虚拟机上安装测试</li>
 <li>[ ] 验证所有核心功能</li>
 <li>[ ] 检查内存占用</li>
 <li>[ ] 长时间运行测试(24 小时)</li>
-<br>
+</ul>
 <h3>5.5 打包安装包</h3>
-<br>
-<pre><code class="language-bash">
-&quot;C:\Program Files (x86)\Inno Setup 6\ISCC.exe&quot; CetRemind-Setup\CetRemind.iss
-</code></pre>
-<br>
+<div class="codehilite"><pre><span></span><code><span class="s2">&quot;C:\Program Files (x86)\Inno Setup 6\ISCC.exe&quot;</span><span class="w"> </span>CetRemind-Setup<span class="se">\C</span>etRemind.iss
+</code></pre></div>
+
 <h3>5.6 提交代码并打标签</h3>
-<br>
-<pre><code class="language-bash">
-git add CetRemind/version.h CHANGELOG.md
-git commit -m &quot;chore: 发布 V1.3.4 版本&quot;
-git push origin develop
+<div class="codehilite"><pre><span></span><code>git<span class="w"> </span>add<span class="w"> </span>CetRemind/version.h<span class="w"> </span>CHANGELOG.md
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;chore: 发布 V1.3.4 版本&quot;</span>
+git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>develop
 
-git checkout master
-git merge --no-ff develop
-git push origin master
+git<span class="w"> </span>checkout<span class="w"> </span>master
+git<span class="w"> </span>merge<span class="w"> </span>--no-ff<span class="w"> </span>develop
+git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>master
 
-git tag -a V1.3.4 -m &quot;Release V1.3.4&quot;
-git push origin V1.3.4
-</code></pre>
-<br>
+git<span class="w"> </span>tag<span class="w"> </span>-a<span class="w"> </span>V1.3.4<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;Release V1.3.4&quot;</span>
+git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>V1.3.4
+</code></pre></div>
+
 <h3>5.7 发布到分发平台</h3>
-<br>
 <h4>GitHub Releases</h4>
-<pre><code class="language-plaintext">
-1. 访问 https://github.com/&lt;用户名&gt;/CetRemind/releases
-2. 点击 &quot;Draft a new release&quot;
-3. 选择标签: V1.3.4
-4. 上传安装包
-5. 点击 &quot;Publish release&quot;
-</code></pre>
-<br>
-<hr>
-<br>
+<div class="codehilite"><pre><span></span><code><span class="mf">1.</span><span class="w"> </span><span class="n">访问</span><span class="w"> </span><span class="n">https</span><span class="p">:</span><span class="o">//</span><span class="n">github</span><span class="mf">.</span><span class="n">com</span><span class="o">/&lt;</span><span class="n">用户名</span><span class="o">&gt;/</span><span class="n">CetRemind</span><span class="o">/</span><span class="n">releases</span>
+<span class="mf">2.</span><span class="w"> </span><span class="n">点击</span><span class="w"> </span><span class="s">&quot;Draft a new release&quot;</span>
+<span class="mf">3.</span><span class="w"> </span><span class="n">选择标签</span><span class="p">:</span><span class="w"> </span><span class="n">V1</span><span class="mf">.3.4</span>
+<span class="mf">4.</span><span class="w"> </span><span class="n">上传安装包</span>
+<span class="mf">5.</span><span class="w"> </span><span class="n">点击</span><span class="w"> </span><span class="s">&quot;Publish release&quot;</span>
+</code></pre></div>
+
+<hr />
 <h2>六、常见修改场景</h2>
-<br>
 <h3>场景1: 增加新的提醒类型(按月提醒)</h3>
-<br>
 <p><strong>1. reminditem.h</strong>:</p>
-<pre><code class="language-cpp">
-enum Kind {
-    KIND_EVERY_DAY = 0,
-    KIND_WEEK,
-    KIND_DATE,
-    KIND_MONTH  // 新增
-};
-</code></pre>
-<br>
+<div class="codehilite"><pre><span></span><code><span class="k">enum</span><span class="w"> </span><span class="nc">Kind</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">KIND_EVERY_DAY</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">    </span><span class="n">KIND_WEEK</span><span class="p">,</span>
+<span class="w">    </span><span class="n">KIND_DATE</span><span class="p">,</span>
+<span class="w">    </span><span class="n">KIND_MONTH</span><span class="w">  </span><span class="c1">// 新增</span>
+<span class="p">};</span>
+</code></pre></div>
+
 <p><strong>2. reminditem.cpp</strong>:</p>
-<pre><code class="language-cpp">
-// 添加新构造函数
-RemindItem::RemindItem(QListWidget *view, Kind kind, Type type,
-        const QString &amp;name, const QString &amp;remind, int dayOfMonth,
-        const QTime &amp;time) : QListWidgetItem(view)
-{
-    m_kind = kind;
-    m_type = type;
-    m_name = name;
-    m_remind = remind;
-    m_time = m_tmpTime = time;
-    m_dayOfMonth = dayOfMonth;  // 新增成员变量
-}
-</code></pre>
-<br>
+<div class="codehilite"><pre><span></span><code><span class="c1">// 添加新构造函数</span>
+<span class="n">RemindItem</span><span class="o">::</span><span class="n">RemindItem</span><span class="p">(</span><span class="n">QListWidget</span><span class="w"> </span><span class="o">*</span><span class="n">view</span><span class="p">,</span><span class="w"> </span><span class="n">Kind</span><span class="w"> </span><span class="n">kind</span><span class="p">,</span><span class="w"> </span><span class="n">Type</span><span class="w"> </span><span class="n">type</span><span class="p">,</span>
+<span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">remind</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">dayOfMonth</span><span class="p">,</span>
+<span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="n">QTime</span><span class="w"> </span><span class="o">&amp;</span><span class="n">time</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">QListWidgetItem</span><span class="p">(</span><span class="n">view</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">m_kind</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">kind</span><span class="p">;</span>
+<span class="w">    </span><span class="n">m_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">type</span><span class="p">;</span>
+<span class="w">    </span><span class="n">m_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">    </span><span class="n">m_remind</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">remind</span><span class="p">;</span>
+<span class="w">    </span><span class="n">m_time</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">m_tmpTime</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">time</span><span class="p">;</span>
+<span class="w">    </span><span class="n">m_dayOfMonth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dayOfMonth</span><span class="p">;</span><span class="w">  </span><span class="c1">// 新增成员变量</span>
+<span class="p">}</span>
+</code></pre></div>
+
 <p><strong>3. mainwindow.cpp</strong>:</p>
-<pre><code class="language-cpp">
-case RemindItem::KIND_MONTH: {
-    trigger = (ctime.hour() == ttime.hour()
-               &amp;&amp; ctime.minute() == ttime.minute()
-               &amp;&amp; ctime.second() == ttime.second()
-               &amp;&amp; cdate.day() == ritem-&gt;dayOfMonth());
-    break;
-}
-</code></pre>
-<br>
+<div class="codehilite"><pre><span></span><code><span class="k">case</span><span class="w"> </span><span class="no">RemindItem</span><span class="o">::</span><span class="no">KIND_MONTH</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">trigger</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">ctime</span><span class="p">.</span><span class="n">hour</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">ttime</span><span class="p">.</span><span class="n">hour</span><span class="p">()</span>
+<span class="w">               </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">ctime</span><span class="p">.</span><span class="n">minute</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">ttime</span><span class="p">.</span><span class="n">minute</span><span class="p">()</span>
+<span class="w">               </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">ctime</span><span class="p">.</span><span class="n">second</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">ttime</span><span class="p">.</span><span class="n">second</span><span class="p">()</span>
+<span class="w">               </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">cdate</span><span class="p">.</span><span class="n">day</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">ritem</span><span class="o">-&gt;</span><span class="n">dayOfMonth</span><span class="p">());</span>
+<span class="w">    </span><span class="k">break</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
 <p><strong>4. mainwindow.ui</strong>: 添加 RadioButton 和 SpinBox</p>
-<br>
-<hr>
-<br>
+<hr />
 <h3>场景2: 增加新的动作类型(发送邮件)</h3>
-<br>
 <p><strong>1. reminditem.h</strong>:</p>
-<pre><code class="language-cpp">
-enum Type {
-    TYPE_URLPATH = 0,
-    TYPE_REMINDBOX,
-    TYPE_SYSTEMCMD,
-    TYPE_EMAIL  // 新增
-};
-</code></pre>
-<br>
+<div class="codehilite"><pre><span></span><code><span class="k">enum</span><span class="w"> </span><span class="nc">Type</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">TYPE_URLPATH</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">    </span><span class="n">TYPE_REMINDBOX</span><span class="p">,</span>
+<span class="w">    </span><span class="n">TYPE_SYSTEMCMD</span><span class="p">,</span>
+<span class="w">    </span><span class="n">TYPE_EMAIL</span><span class="w">  </span><span class="c1">// 新增</span>
+<span class="p">};</span>
+</code></pre></div>
+
 <p><strong>2. mainwindow.cpp - doEventTimeout()</strong>:</p>
-<pre><code class="language-cpp">
-case RemindItem::TYPE_EMAIL: {
-    // 解析邮件地址和内容
-    QStringList parts = ritem-&gt;remind().split(&quot;(&quot;);
-    QString emailTo = parts[0];
-    QString subject = parts.size() &gt; 1 ? parts[1] : &quot;提醒&quot;;
+<div class="codehilite"><pre><span></span><code><span class="k">case</span><span class="w"> </span><span class="no">RemindItem</span><span class="o">::</span><span class="no">TYPE_EMAIL</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// 解析邮件地址和内容</span>
+<span class="w">    </span><span class="n">QStringList</span><span class="w"> </span><span class="n">parts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ritem</span><span class="o">-&gt;</span><span class="n">remind</span><span class="p">().</span><span class="n">split</span><span class="p">(</span><span class="s">&quot;(&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="n">QString</span><span class="w"> </span><span class="n">emailTo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parts</span><span class="p">[</span><span class="mi">0</span><span class="p">];</span>
+<span class="w">    </span><span class="n">QString</span><span class="w"> </span><span class="n">subject</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parts</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">parts</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s">&quot;提醒&quot;</span><span class="p">;</span>
 
-    // 使用 QDesktopServices 打开默认邮件客户端
-    QString mailtoUrl = QString(&quot;mailto:%1?subject=%2&quot;)
-                        .arg(emailTo).arg(subject);
-    QDesktopServices::openUrl(QUrl(mailtoUrl));
-    break;
-}
-</code></pre>
-<br>
+<span class="w">    </span><span class="c1">// 使用 QDesktopServices 打开默认邮件客户端</span>
+<span class="w">    </span><span class="n">QString</span><span class="w"> </span><span class="n">mailtoUrl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">QString</span><span class="p">(</span><span class="s">&quot;mailto:%1?subject=%2&quot;</span><span class="p">)</span>
+<span class="w">                        </span><span class="p">.</span><span class="n">arg</span><span class="p">(</span><span class="n">emailTo</span><span class="p">).</span><span class="n">arg</span><span class="p">(</span><span class="n">subject</span><span class="p">);</span>
+<span class="w">    </span><span class="n">QDesktopServices</span><span class="o">::</span><span class="n">openUrl</span><span class="p">(</span><span class="n">QUrl</span><span class="p">(</span><span class="n">mailtoUrl</span><span class="p">));</span>
+<span class="w">    </span><span class="k">break</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
 <p><strong>3. mainwindow.ui</strong>: 添加 EmailRadioButton 和邮件地址输入框</p>
-<br>
-<hr>
-<br>
+<hr />
 <h3>场景3: 修改提醒触发精度(改为整分钟触发)</h3>
-<br>
 <p><strong>mainwindow.cpp - on_addButton_clicked()</strong>:</p>
-<pre><code class="language-cpp">
-// 原代码(精确到秒):
-time.setHMS(time.hour(), time.minute(), QTime::currentTime().second(), 0);
+<div class="codehilite"><pre><span></span><code><span class="c1">// 原代码(精确到秒):</span>
+<span class="n">time</span><span class="p">.</span><span class="n">setHMS</span><span class="p">(</span><span class="n">time</span><span class="p">.</span><span class="n">hour</span><span class="p">(),</span><span class="w"> </span><span class="n">time</span><span class="p">.</span><span class="n">minute</span><span class="p">(),</span><span class="w"> </span><span class="n">QTime</span><span class="o">::</span><span class="n">currentTime</span><span class="p">().</span><span class="n">second</span><span class="p">(),</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
 
-// 修改为整分钟触发:
-time.setHMS(time.hour(), time.minute(), 0, 0);
-</code></pre>
-<br>
-<hr>
-<br>
+<span class="c1">// 修改为整分钟触发:</span>
+<span class="n">time</span><span class="p">.</span><span class="n">setHMS</span><span class="p">(</span><span class="n">time</span><span class="p">.</span><span class="n">hour</span><span class="p">(),</span><span class="w"> </span><span class="n">time</span><span class="p">.</span><span class="n">minute</span><span class="p">(),</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+</code></pre></div>
+
+<hr />
 <h3>场景4: 修改系统命令倒计时时长</h3>
-<br>
 <p><strong>mainwindow.cpp - doEventTimeout()</strong>:</p>
-<pre><code class="language-cpp">
-// 原代码(30秒):
-m_seconds = 30;
+<div class="codehilite"><pre><span></span><code><span class="c1">// 原代码(30秒):</span>
+<span class="n">m_seconds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">30</span><span class="p">;</span>
 
-// 修改为60秒:
-m_seconds = 60;
-</code></pre>
-<br>
-<hr>
-<br>
-<p><strong>文档生成日期</strong>: 2026-06-23</p>
-<p><strong>文档版本</strong>: 1.0</p>
-<p><strong>适用项目版本</strong>: CetRemind V1.3.3</p>
-<br>
+<span class="c1">// 修改为60秒:</span>
+<span class="n">m_seconds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">60</span><span class="p">;</span>
+</code></pre></div>
+
+<hr />
+<p><strong>文档生成日期</strong>: 2026-07-16<br />
+<strong>文档版本</strong>: 1.1<br />
+<strong>适用项目版本</strong>: CetRemind V1.3.3</p>
 <p>📄 文档转换 · 笔名 CetXiyuan</p>
-<br>
     </div>
     <div class="toast" id="toast">✅ 已复制全文</div>
     <script>
