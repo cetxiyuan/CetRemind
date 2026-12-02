@@ -1,0 +1,57 @@
+docs/README.md
+  s_006ffc6244d76a::t_c65f6bc49bc4ed 178
+  s_006ffc6244d76a::t_8c67004bffed44 133
+docs/CetRemind_构建与运行指南.md
+  s_006ffc6244d76a::t_94478cf685aec9 309
+  s_006ffc6244d76a::t_952633e544eb9d 43
+  s_006ffc6244d76a::t_f34e69d7ba5658 291
+  s_006ffc6244d76a::t_343dcad526f7ff 269
+CetRemind/CMakeLists.txt
+  s_006ffc6244d76a::t_6bbf4d140e8b64 4-5
+  s_006ffc6244d76a::t_d95093000dc4ad 41
+  s_006ffc6244d76a::t_51c83809dd6313 45-46
+docs/html/CetRemind_构建与运行指南.html
+  s_006ffc6244d76a::t_72a14ff581067f 108,307,326,341
+docs/html/index.html
+  s_006ffc6244d76a::t_72a14ff581067f 117,143-144,146-148,151-162,165-168,170,201-203,205,231-232,258,388-391
+docs/doc_check.py
+  s_006ffc6244d76a::t_9ddbad65226f8c 406
+  s_006ffc6244d76a::t_40bc008c496b14 1-19,21-45,52-209,215-280,394-405,407-424,426-427,430-450
+  s_006ffc6244d76a::t_ccf47c36c7ffc8 352-354,356-371,379-381,386-388,390
+  s_006ffc6244d76a::t_93e8a9d1c0b0f3 281-336,338-351
+  s_006ffc6244d76a::t_fdd1f23f1e1c51 355,372-378,382-385,391-393
+  s_006ffc6244d76a::t_0dc030ffd298d8 210-214
+  s_006ffc6244d76a::t_16ff275cbe3ab9 20
+  s_006ffc6244d76a::t_9bbe95dc087bd5 428
+  s_006ffc6244d76a::t_54087e374430f4 46-51
+  s_006ffc6244d76a::t_9b796ee225a2ff 337
+  s_006ffc6244d76a::t_a4e5f650a52487 389
+  s_006ffc6244d76a::t_8f8eab4ba3a15c 425,429
+CLAUDE.md
+  s_006ffc6244d76a::t_de3aaa3300277c 122,124,126,128-129,131-133,135-143,145-152,155-156,158-164,168-171,176-179,181,183,185-187,189
+  s_006ffc6244d76a::t_e942e21e182e90 188
+  s_006ffc6244d76a::t_d9ddc3c3d744d3 119-121,123,125,127,130,134,144,157,165-167,172-175,180,182,184,190-194
+  s_006ffc6244d76a::t_b9eb098a0e3089 27
+  s_006ffc6244d76a::t_333c132821bfce 153-154
+README.md
+  s_006ffc6244d76a::t_c2bcb042635282 35
+docs/generate_4docs_html.py
+  s_006ffc6244d76a::t_7732090cde5ca0 140
+  s_006ffc6244d76a::t_36bb202a08c7d0 77,79-83,90
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a352a363cefc91a65de6ceaec5c6f9ea492d2f9e",
+  "prompts": {},
+  "sessions": {
+    "s_006ffc6244d76a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b35f4e0e-5330-473a-a6d2-6f624b223ed8",
+        "model": "deepseek-v4-1-flash-260910"
+      },
+      "human_author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    }
+  }
+}
