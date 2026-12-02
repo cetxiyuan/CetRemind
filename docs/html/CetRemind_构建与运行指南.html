@@ -105,9 +105,7 @@
 │   ├── <span class="gs">*.cpp, *</span>.h             # 源文件和头文件
 │   ├── *.ui                   # Qt Designer 界面文件
 │   ├── CetRemind.pro          # qmake 项目文件
-│   ├── CMakeLists.txt         # CMake 项目文件
-│   └── libs/
-│       └── CetProductWizard.dll
+│   └── CMakeLists.txt         # CMake 项目文件
 ├── CetRemind-Setup/           # 安装包脚本
 └── docs/                      # 文档目录
 </code></pre></div>
@@ -213,9 +211,6 @@ mkdir<span class="w"> </span>CetRemind-Release
 <span class="c1"># 复制可执行文件</span>
 copy<span class="w"> </span>..<span class="se">\C</span>etRemind<span class="se">\r</span>elease<span class="se">\C</span>etRemind.exe<span class="w"> </span>.
 
-<span class="c1"># 复制第三方库</span>
-copy<span class="w"> </span>..<span class="se">\C</span>etRemind<span class="se">\l</span>ibs<span class="se">\C</span>etProductWizard.dll<span class="w"> </span>.
-
 <span class="c1"># 部署 Qt 依赖</span>
 windeployqt<span class="w"> </span>CetRemind.exe
 </code></pre></div>
@@ -272,10 +267,6 @@ https://jrsoftware.org/isdl.php
 <td>主程序</td>
 </tr>
 <tr>
-<td><code>CetProductWizard.dll</code></td>
-<td>自定义依赖库(必须同目录)</td>
-</tr>
-<tr>
 <td><code>libssl-1_1.dll</code> / <code>libcrypto-1_1.dll</code></td>
 <td>OpenSSL 1.1.1t 运行时（HTTPS 请求需要）</td>
 </tr>
@@ -313,17 +304,7 @@ https://jrsoftware.org/isdl.php
 C:<span class="se">\Q</span>t<span class="se">\5</span>.15.2<span class="se">\m</span>ingw81_32<span class="se">\b</span>in<span class="se">\q</span>make<span class="w"> </span>CetRemind.pro
 </code></pre></div>
 
-<h3>问题2: 编译错误 - 找不到 CetProductWizard.dll</h3>
-<p><strong>错误信息</strong>:</p>
-<div class="codehilite"><pre><span></span><code>cannot find -lCetProductWizard
-</code></pre></div>
-
-<p><strong>解决方法</strong>:</p>
-<div class="codehilite"><pre><span></span><code><span class="c1"># 确认 libs/ 目录存在并包含 DLL</span>
-ls<span class="w"> </span>CetRemind/libs/CetProductWizard.dll
-</code></pre></div>
-
-<h3>问题3: 运行时缺少 DLL</h3>
+<h3>问题2: 运行时缺少 DLL</h3>
 <p><strong>错误信息</strong>:</p>
 <div class="codehilite"><pre><span></span><code>无法启动此程序,因为计算机中丢失 Qt5Core.dll
 </code></pre></div>
@@ -342,7 +323,7 @@ copy<span class="w"> </span>C:<span class="se">\Q</span>t<span class="se">\5</sp
 copy<span class="w"> </span>C:<span class="se">\Q</span>t<span class="se">\5</span>.15.2<span class="se">\m</span>ingw81_32<span class="se">\b</span>in<span class="se">\Q</span>t5Network.dll<span class="w"> </span>.
 </code></pre></div>
 
-<h3>问题4: 单实例检测失败</h3>
+<h3>问题3: 单实例检测失败</h3>
 <p><strong>错误信息</strong>:</p>
 <div class="codehilite"><pre><span></span><code>CetRemind: The program already has an instance running!
 </code></pre></div>
@@ -357,7 +338,7 @@ copy<span class="w"> </span>C:<span class="se">\Q</span>t<span class="se">\5</sp
 <span class="c1"># 方法3: 重启计算机</span>
 </code></pre></div>
 
-<h3>问题5: Settings.ini 配置文件损坏</h3>
+<h3>问题4: Settings.ini 配置文件损坏</h3>
 <p><strong>症状</strong>: 启动后提醒列表为空</p>
 <p><strong>解决方法</strong>:</p>
 <div class="codehilite"><pre><span></span><code><span class="c1"># 1. 备份现有配置</span>

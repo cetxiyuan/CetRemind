@@ -399,8 +399,6 @@
 │   ├── app.rc                  # Windows 资源文件（图标/版本信息）
 │   ├── images.qrc              # Qt 资源文件
 │   ├── images/                 # 图标资源
-│   ├── libs/
-│   │   └── CetProductWizard.dll  # 依赖的自定义库
 │   ├── CetRemind.pro           # qmake 构建文件（主用）
 │   └── CMakeLists.txt          # CMake 构建文件（备用）
 ├── CetRemind-Release/          # 发布目录（含所有运行时 DLL）
@@ -451,7 +449,6 @@
 <li><strong>Qt5 Core</strong>: QObject, QString, QDate, QTime, QSettings, QTimer, QProcess</li>
 <li><strong>Qt5 Widgets</strong>: QMainWindow, QDialog, QListWidget, QListWidgetItem, QMessageBox, QSystemTrayIcon, QMenu</li>
 <li><strong>Qt5 Network</strong>: QNetworkAccessManager, QNetworkReply, QNetworkRequest</li>
-<li><strong>CetProductWizard.dll</strong>: 由 CMakeLists.txt 的 <code>-lCetProductWizard</code> 链接（内部库，未开源）</li>
 </ul>
 <hr />
 <h2>七、设计决策与取舍</h2>

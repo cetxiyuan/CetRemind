@@ -40,9 +40,7 @@ CetRemind/
 │   ├── *.cpp, *.h             # 源文件和头文件
 │   ├── *.ui                   # Qt Designer 界面文件
 │   ├── CetRemind.pro          # qmake 项目文件
-│   ├── CMakeLists.txt         # CMake 项目文件
-│   └── libs/
-│       └── CetProductWizard.dll
+│   └── CMakeLists.txt         # CMake 项目文件
 ├── CetRemind-Setup/           # 安装包脚本
 └── docs/                      # 文档目录
 ```
@@ -183,9 +181,6 @@ cd CetRemind-Release
 # 复制可执行文件
 copy ..\CetRemind\release\CetRemind.exe .
 
-# 复制第三方库
-copy ..\CetRemind\libs\CetProductWizard.dll .
-
 # 部署 Qt 依赖
 windeployqt CetRemind.exe
 ```
@@ -244,7 +239,6 @@ https://jrsoftware.org/isdl.php
 | 文件/目录 | 说明 |
 |-----------|------|
 | `CetRemind.exe` | 主程序 |
-| `CetProductWizard.dll` | 自定义依赖库(必须同目录) |
 | `libssl-1_1.dll` / `libcrypto-1_1.dll` | OpenSSL 1.1.1t 运行时（HTTPS 请求需要） |
 | `Qt5Core/Gui/Widgets/Network.dll` | Qt 运行时 |
 | `Settings.ini` | 运行时自动生成，存储提醒规则 |
@@ -272,20 +266,7 @@ set PATH=%QTDIR%\bin;%PATH%
 C:\Qt\5.15.2\mingw81_32\bin\qmake CetRemind.pro
 ```
 
-### 问题2: 编译错误 - 找不到 CetProductWizard.dll
-
-**错误信息**:
-```
-cannot find -lCetProductWizard
-```
-
-**解决方法**:
-```bash
-# 确认 libs/ 目录存在并包含 DLL
-ls CetRemind/libs/CetProductWizard.dll
-```
-
-### 问题3: 运行时缺少 DLL
+### 问题2: 运行时缺少 DLL
 
 **错误信息**:
 ```
@@ -307,7 +288,7 @@ copy C:\Qt\5.15.2\mingw81_32\bin\Qt5Widgets.dll .
 copy C:\Qt\5.15.2\mingw81_32\bin\Qt5Network.dll .
 ```
 
-### 问题4: 单实例检测失败
+### 问题3: 单实例检测失败
 
 **错误信息**:
 ```
@@ -325,7 +306,7 @@ CetRemind: The program already has an instance running!
 # 方法3: 重启计算机
 ```
 
-### 问题5: Settings.ini 配置文件损坏
+### 问题4: Settings.ini 配置文件损坏
 
 **症状**: 启动后提醒列表为空
 

@@ -74,20 +74,21 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
 </body>
 </html>'''
 
+# (源 md, 输出 html)。README.md 生成文档中心首页 index.html。
 DOC_FILES = [
-    "CetRemind_API参考.md",
-    "CetRemind_架构设计.md",
-    "CetRemind_构建与运行指南.md",
-    "CetRemind_维护者指南.md",
+    ("CetRemind_API参考.md", "CetRemind_API参考.html"),
+    ("CetRemind_架构设计.md", "CetRemind_架构设计.html"),
+    ("CetRemind_构建与运行指南.md", "CetRemind_构建与运行指南.html"),
+    ("CetRemind_维护者指南.md", "CetRemind_维护者指南.html"),
+    ("README.md", "index.html"),
 ]
 
 DOCS_DIR = os.path.dirname(os.path.abspath(__file__))
 HTML_DIR = os.path.join(DOCS_DIR, "html")
 os.makedirs(HTML_DIR, exist_ok=True)
 
-for md_file in DOC_FILES:
+for md_file, html_name in DOC_FILES:
     md_path = os.path.join(DOCS_DIR, md_file)
-    html_name = md_file.replace(".md", ".html")
     html_path = os.path.join(HTML_DIR, html_name)
 
     with open(md_path, 'r', encoding='utf-8') as f:
@@ -136,4 +137,4 @@ for md_file in DOC_FILES:
 
     print(f"Generated: {html_path}")
 
-print("\nAll 4 HTML docs regenerated successfully.")
+print("\nAll HTML docs regenerated successfully.")

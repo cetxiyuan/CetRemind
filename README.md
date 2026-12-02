@@ -32,7 +32,7 @@ CetRemind 是一款轻量级的 Windows 定时提醒工具，支持三种提醒�
 ### 方式二：绿色版
 
 1. 解压 Release 包到任意目录
-2. 确保 `CetProductWizard.dll` 与 `CetRemind.exe` 在同一目录
+2. 确认目录内已包含随包附带的 Qt5 / OpenSSL 运行库（无需额外安装）
 3. 双击 `CetRemind.exe` 运行
 
 ## 添加提醒

@@ -233,7 +233,6 @@ mingw32-make
 mkdir CetRemind-Release
 cd CetRemind-Release
 copy ..\CetRemind\release\CetRemind.exe .
-copy ..\CetRemind\libs\CetProductWizard.dll .
 windeployqt --release --no-translations CetRemind.exe
 ```
 

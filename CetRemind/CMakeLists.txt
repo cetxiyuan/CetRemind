@@ -1,8 +1,8 @@
 # 要求 CMake 版本至少为 3.16
 cmake_minimum_required(VERSION 3.16)
 
-# 定义项目名称，项目版本为 0.1，并指定该项目是 C++ 项目
-project(CetRemind VERSION 0.1 LANGUAGES CXX)
+# 定义项目名称，项目版本为主.次版本（与 version.h 对齐），并指定该项目是 C++ 项目
+project(CetRemind VERSION 1.3 LANGUAGES CXX)
 
 # 自动处理 Qt 的 UI、MOC 和资源文件
 set(CMAKE_AUTOUIC ON)
@@ -38,23 +38,15 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE
 )
 
 # 定义 QT_MESSAGELOGCONTEXT 宏来启用消息日志上下文信息
-target_compile_definitions(${PROJECT_NAME} PRIVATE 
+target_compile_definitions(${PROJECT_NAME} PRIVATE
 	QT_MESSAGELOGCONTEXT
-	BUILD_PRODUCTWIZARD_LIB
 )
 
-# 将 Qt5 的 Widgets、SerialPort 和 Network 库链接到项目的可执行文件
-target_link_libraries(${PROJECT_NAME} PRIVATE 
+# 将 Qt5 的 Widgets 和 Network 库链接到项目的可执行文件
+target_link_libraries(${PROJECT_NAME} PRIVATE
     Qt5::Widgets
     Qt5::Network
 )
-
-# 在 Windows 上链接额外的库
-if(WIN32)
-    target_link_libraries(${PROJECT_NAME} PRIVATE 
-    	-L${CMAKE_SOURCE_DIR}/libs/ -lCetProductWizard
-    )
-endif()
 
 set_target_properties(${PROJECT_NAME} PROPERTIES
     ${BUNDLE_ID_OPTION}								# 动态添加自定义的选项

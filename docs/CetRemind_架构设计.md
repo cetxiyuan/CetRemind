@@ -251,8 +251,6 @@ CetRemind/
 │   ├── app.rc                  # Windows 资源文件（图标/版本信息）
 │   ├── images.qrc              # Qt 资源文件
 │   ├── images/                 # 图标资源
-│   ├── libs/
-│   │   └── CetProductWizard.dll  # 依赖的自定义库
 │   ├── CetRemind.pro           # qmake 构建文件（主用）
 │   └── CMakeLists.txt          # CMake 构建文件（备用）
 ├── CetRemind-Release/          # 发布目录（含所有运行时 DLL）
@@ -310,7 +308,6 @@ main.cpp
 - **Qt5 Core**: QObject, QString, QDate, QTime, QSettings, QTimer, QProcess
 - **Qt5 Widgets**: QMainWindow, QDialog, QListWidget, QListWidgetItem, QMessageBox, QSystemTrayIcon, QMenu
 - **Qt5 Network**: QNetworkAccessManager, QNetworkReply, QNetworkRequest
-- **CetProductWizard.dll**: 由 CMakeLists.txt 的 `-lCetProductWizard` 链接（内部库，未开源）
 
 ---
 

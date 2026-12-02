@@ -114,7 +114,7 @@
 <hr />
 <h2>📋 文档内容概览</h2>
 <h3>🏗️ 架构设计 (363行)</h3>
-<pre><code class="language-plaintext">一、项目概述
+<div class="codehilite"><pre><span></span><code>一、项目概述
   - 核心特性
 
 二、整体架构
@@ -140,32 +140,34 @@
 
 八、扩展点
   - 5个扩展方向
-</code></pre>
+</code></pre></div>
+
 <h3>📖 API参考 (359行)</h3>
-<pre><code class="language-plaintext">一、命名空间与全局函数
-  - setApplicationStartup
-  - customMessageHandler
+<div class="codehilite"><pre><span></span><code>一、命名空间与全局函数
+  <span class="k">-</span> setApplicationStartup
+  <span class="k">-</span> customMessageHandler
 
 二、核心类API
-  - MainWindow
-    - 公有方法、保护方法、私有槽方法
-    - 私有方法、私有成员
-  - RemindItem
-    - 枚举类型 (Kind, Type)
-    - 构造函数、属性访问方法
-    - 私有成员
-  - RemindDialog
-    - 公有方法、私有槽方法
-  - ContributionDialog
-    - 公有方法、私有槽方法、私有方法
-    - 私有成员、contributionInfo结构体
+  <span class="k">-</span> MainWindow
+    <span class="k">-</span> 公有方法、保护方法、私有槽方法
+    <span class="k">-</span> 私有方法、私有成员
+  <span class="k">-</span> RemindItem
+    <span class="k">-</span> 枚举类型 (Kind, Type)
+    <span class="k">-</span> 构造函数、属性访问方法
+    <span class="k">-</span> 私有成员
+  <span class="k">-</span> RemindDialog
+    <span class="k">-</span> 公有方法、私有槽方法
+  <span class="k">-</span> ContributionDialog
+    <span class="k">-</span> 公有方法、私有槽方法、私有方法
+    <span class="k">-</span> 私有成员、contributionInfo结构体
 
 三、version.h 宏定义
-  - 版本号宏（含 PATCH_PACKET）
-  - 产品信息宏
-</code></pre>
+  <span class="k">-</span> 版本号宏（含 PATCH_PACKET）
+  <span class="k">-</span> 产品信息宏
+</code></pre></div>
+
 <h3>🔨 构建与运行指南 (349行)</h3>
-<pre><code class="language-plaintext">一、环境要求
+<div class="codehilite"><pre><span></span><code>一、环境要求
   - 必需软件
   - Qt模块依赖
 
@@ -196,10 +198,11 @@
 八、运行时文件（含 OpenSSL 依赖）
 
 九、常见问题
-  - 5个典型问题及解决方案
-</code></pre>
+  - 4个典型问题及解决方案
+</code></pre></div>
+
 <h3>🛠️ 维护者指南 (388行)</h3>
-<pre><code class="language-plaintext">一、代码风格规范
+<div class="codehilite"><pre><span></span><code>一、代码风格规范
   - 命名规则
   - 缩进与格式
   - 注释风格
@@ -225,7 +228,8 @@
   - 场景2: 增加新的动作类型
   - 场景3: 修改触发精度
   - 场景4: 修改倒计时时长
-</code></pre>
+</code></pre></div>
+
 <hr />
 <h2>🔍 快速查找</h2>
 <h3>常见问题索引</h3>
@@ -251,7 +255,7 @@
 </tr>
 <tr>
 <td>运行时缺少DLL？</td>
-<td><a href="CetRemind_构建与运行指南.md">构建与运行指南</a> - 第九章问题3</td>
+<td><a href="CetRemind_构建与运行指南.md">构建与运行指南</a> - 第九章问题2</td>
 </tr>
 <tr>
 <td>如何添加新的提醒类型？</td>
@@ -381,9 +385,10 @@
 <h2>📝 文档维护</h2>
 <h3>更新文档</h3>
 <p>修改 Markdown 文件后，运行以下命令重新生成 HTML：</p>
-<pre><code class="language-bash">cd docs
-python3 generate_4docs_html.py
-</code></pre>
+<div class="codehilite"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>docs
+python3<span class="w"> </span>generate_4docs_html.py
+</code></pre></div>
+
 <h3>文档规范</h3>
 <p>所有文档遵循以下规范：<br />
 - 版本信息头部（&gt; 版本：V1.3.3 | ...）<br />
